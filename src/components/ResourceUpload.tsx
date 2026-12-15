@@ -29,9 +29,37 @@ export default function ResourceUpload({ locale, role, onClose, onSave }: Props)
       setPreviewUrl('')
       return
     }
-    const url = URL.createObjectURL(file)
-    setPreviewUrl(url)
-    return () => URL.revokeObjectURL(url)
+    let active = true
+    const sourceUrl = URL.createObjectURL(file)
+    const image = new Image()
+    image.onload = () => {
+      try {
+        if (!active) return
+        const scale = Math.min(1, 128 / image.naturalWidth, 128 / image.naturalHeight)
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+        const context = canvas.getContext('2d')
+        if (context) {
+          context.drawImage(image, 0, 0, canvas.width, canvas.height)
+          setPreviewUrl(canvas.toDataURL('image/png'))
+        }
+      } catch {
+        if (active) setPreviewUrl('')
+      } finally {
+        URL.revokeObjectURL(sourceUrl)
+      }
+    }
+    image.onerror = () => {
+      URL.revokeObjectURL(sourceUrl)
+      if (active) setPreviewUrl('')
+    }
+    image.src = sourceUrl
+    return () => {
+      active = false
+      image.src = ''
+      URL.revokeObjectURL(sourceUrl)
+    }
   }, [file])
 
   function selectFile(selected: File | undefined) {
