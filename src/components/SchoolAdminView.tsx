@@ -1,18 +1,20 @@
 import React from 'react';
 import { Check, CheckSquare, FileText, Square, X } from 'lucide-react';
-import { AdminPendingUpload } from '../types.ts';
+import { UploadItem } from '../types.ts';
 import { UiTranslation } from '../i18n/translations.ts';
 
 interface SchoolAdminViewProps {
   t: UiTranslation;
-  pendingUploads: AdminPendingUpload[];
-  onToggleTeacherPick: (pendingId: string) => void;
-  onModerate: (pendingId: string, action: 'approve' | 'reject') => void;
+  isOffline: boolean;
+  uploads: UploadItem[];
+  onToggleTeacherPick: (uploadId: string) => void;
+  onModerate: (uploadId: string, decision: 'approve' | 'reject') => void;
 }
 
 export const SchoolAdminView: React.FC<SchoolAdminViewProps> = ({
   t,
-  pendingUploads,
+  isOffline,
+  uploads,
   onToggleTeacherPick,
   onModerate,
 }) => {
@@ -29,21 +31,28 @@ export const SchoolAdminView: React.FC<SchoolAdminViewProps> = ({
       </div>
 
       {/* Mint Status Banner */}
-      <div className="rounded-2xl bg-[#E6F4EE] text-[#064E3B] border border-[#A7F3D0] dark:bg-[#0F2922] dark:text-[#6EE7B7] dark:border-[#10B981]/50 p-4 flex items-center gap-2.5 text-sm font-semibold">
-        <FileText className="w-4 h-4 shrink-0" />
-        <span>
-          {pendingUploads.length} {t.admin.pendingLabel} · {t.admin.showingQueueLabel}
-        </span>
+      <div className="rounded-2xl bg-[#E6F4EE] text-[#064E3B] border border-[#A7F3D0] dark:bg-[#0F2922] dark:text-[#6EE7B7] dark:border-[#10B981]/50 p-4 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+        <div className="flex items-center gap-2.5">
+          <FileText className="w-4 h-4 shrink-0" />
+          <span>
+            {uploads.length} {t.admin.pendingLabel} · {t.admin.showingQueueLabel}
+          </span>
+        </div>
+        {isOffline && (
+          <span className="text-xs font-semibold text-[#92400E] bg-[#FEF3C7] px-2.5 py-1 rounded-lg">
+            {t.admin.offlineNotice}
+          </span>
+        )}
       </div>
 
       {/* Review Cards */}
-      {pendingUploads.length === 0 ? (
+      {uploads.length === 0 ? (
         <div className="rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] p-8 text-center text-sm font-semibold text-[#475569] dark:text-slate-300">
           {t.admin.emptyQueue}
         </div>
       ) : (
         <div className="space-y-3">
-          {pendingUploads.map((item) => (
+          {uploads.map((item) => (
             <div
               key={item.id}
               className="rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
@@ -54,15 +63,20 @@ export const SchoolAdminView: React.FC<SchoolAdminViewProps> = ({
                     {t.contentLanguages[item.language]}
                   </span>
                   <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#1E293B] text-[#475569] dark:text-slate-300 text-xs font-semibold indic-safe">
-                    {t.home.classes[item.grade]} · {t.home.subjects[item.subject].name}
+                    {t.home.classes[item.grade]} · {t.home.subjects[item.subject]}
                   </span>
+                  {item.status === 'queued_offline' && (
+                    <span className="px-2.5 py-1 rounded-lg bg-[#FEF3C7] text-[#92400E] dark:bg-[#292214] dark:text-[#FDE68A] text-xs font-bold indic-safe">
+                      {t.admin.queuedOfflineBadge}
+                    </span>
+                  )}
                   {item.queuedAction === 'approve' && (
-                    <span className="px-2.5 py-1 rounded-lg bg-[#E6F4EE] text-[#065F46] border border-[#A7F3D0] text-xs font-bold">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#E6F4EE] text-[#065F46] border border-[#A7F3D0] text-xs font-bold indic-safe">
                       {t.admin.approvalQueued}
                     </span>
                   )}
                   {item.queuedAction === 'reject' && (
-                    <span className="px-2.5 py-1 rounded-lg bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5] text-xs font-bold">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5] text-xs font-bold indic-safe">
                       {t.admin.rejectionQueued}
                     </span>
                   )}

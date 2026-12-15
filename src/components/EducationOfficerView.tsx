@@ -1,25 +1,48 @@
 import React from 'react';
+import { ClusterAnalytics, GradeLevel } from '../types.ts';
 import { UiTranslation } from '../i18n/translations.ts';
 
 interface EducationOfficerViewProps {
   t: UiTranslation;
+  analytics: ClusterAnalytics;
 }
 
-const COMPLETION_ROWS = [
-  { grade: 'Class 1' as const, pct: 62 },
-  { grade: 'Class 2' as const, pct: 81 },
-  { grade: 'Class 3' as const, pct: 76 },
-  { grade: 'Class 4' as const, pct: 71 },
-  { grade: 'Class 5' as const, pct: 80 },
-];
+const GRADES: GradeLevel[] = ['Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5'];
 
-const LANGUAGE_ROWS = [
-  { label: 'English', pct: 24, color: '#2563EB' },
-  { label: 'ಕನ್ನಡ', pct: 54, color: '#059669' },
-  { label: 'हिन्दी', pct: 22, color: '#7C3AED' },
-];
+export const EducationOfficerView: React.FC<EducationOfficerViewProps> = ({
+  t,
+  analytics,
+}) => {
+  const classRows = GRADES.map((grade) => {
+    const stat = analytics.classStats[grade];
+    const pct = stat.started > 0 ? Math.min(100, Math.round((stat.completed / stat.started) * 100)) : 0;
+    return { grade, pct };
+  });
 
-export const EducationOfficerView: React.FC<EducationOfficerViewProps> = ({ t }) => {
+  const totals = GRADES.reduce(
+    (acc, grade) => {
+      acc.started += analytics.classStats[grade].started;
+      acc.completed += analytics.classStats[grade].completed;
+      return acc;
+    },
+    { started: 0, completed: 0 }
+  );
+
+  const overallCompletionPct =
+    totals.started > 0 ? Math.min(100, Math.round((totals.completed / totals.started) * 100)) : 0;
+
+  const langTotal =
+    analytics.languageOpens.en + analytics.languageOpens.kn + analytics.languageOpens.hi;
+  const enPct = langTotal > 0 ? Math.round((analytics.languageOpens.en / langTotal) * 100) : 0;
+  const knPct = langTotal > 0 ? Math.round((analytics.languageOpens.kn / langTotal) * 100) : 0;
+  const hiPct = langTotal > 0 ? Math.max(0, 100 - enPct - knPct) : 0;
+
+  const languageRows = [
+    { label: 'English', pct: enPct, color: '#2563EB' },
+    { label: 'ಕನ್ನಡ', pct: knPct, color: '#059669' },
+    { label: 'हिन्दी', pct: hiPct, color: '#7C3AED' },
+  ];
+
   return (
     <div className="space-y-5">
       <div>
@@ -36,7 +59,7 @@ export const EducationOfficerView: React.FC<EducationOfficerViewProps> = ({ t })
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] p-5">
           <p className="text-[32px] font-bold text-[#0F172A] dark:text-white font-mono-tabular leading-none">
-            482
+            {analytics.activeLearners}
           </p>
           <p className="mt-2 text-sm font-semibold text-[#475569] dark:text-slate-300">
             {t.officer.kpiLearners}
@@ -45,7 +68,7 @@ export const EducationOfficerView: React.FC<EducationOfficerViewProps> = ({ t })
 
         <div className="rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] p-5">
           <p className="text-[32px] font-bold text-[#0F172A] dark:text-white font-mono-tabular leading-none">
-            74%
+            {overallCompletionPct}%
           </p>
           <p className="mt-2 text-sm font-semibold text-[#475569] dark:text-slate-300">
             {t.officer.kpiCompletion}
@@ -54,7 +77,7 @@ export const EducationOfficerView: React.FC<EducationOfficerViewProps> = ({ t })
 
         <div className="rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] p-5">
           <p className="text-[32px] font-bold text-[#0F172A] dark:text-white font-mono-tabular leading-none">
-            12
+            {analytics.schoolsSynced}
           </p>
           <p className="mt-2 text-sm font-semibold text-[#475569] dark:text-slate-300">
             {t.officer.kpiSchools}
@@ -76,7 +99,7 @@ export const EducationOfficerView: React.FC<EducationOfficerViewProps> = ({ t })
           </div>
 
           <div className="space-y-3">
-            {COMPLETION_ROWS.map((row) => (
+            {classRows.map((row) => (
               <div key={row.grade} className="space-y-1">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-[#334155] dark:text-slate-200">
@@ -88,7 +111,7 @@ export const EducationOfficerView: React.FC<EducationOfficerViewProps> = ({ t })
                 </div>
                 <div className="h-2.5 w-full rounded-full bg-[#E2E8F0] dark:bg-[#334155] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#2563EB]"
+                    className="h-full rounded-full bg-[#2563EB] transition-all"
                     style={{ width: `${row.pct}%` }}
                   />
                 </div>
@@ -109,7 +132,7 @@ export const EducationOfficerView: React.FC<EducationOfficerViewProps> = ({ t })
           </div>
 
           <div className="space-y-3.5">
-            {LANGUAGE_ROWS.map((row) => (
+            {languageRows.map((row) => (
               <div key={row.label} className="space-y-1">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-[#334155] dark:text-slate-200 indic-safe">
@@ -121,7 +144,7 @@ export const EducationOfficerView: React.FC<EducationOfficerViewProps> = ({ t })
                 </div>
                 <div className="h-2.5 w-full rounded-full bg-[#E2E8F0] dark:bg-[#334155] overflow-hidden">
                   <div
-                    className="h-full rounded-full"
+                    className="h-full rounded-full transition-all"
                     style={{ width: `${row.pct}%`, backgroundColor: row.color }}
                   />
                 </div>

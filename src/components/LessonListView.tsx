@@ -42,7 +42,6 @@ export const LessonListView: React.FC<LessonListViewProps> = ({
     if (selectedSubject) {
       const matchesSubject =
         lesson.subject === selectedSubject ||
-        (selectedSubject === 'English' && lesson.language === 'en') ||
         (selectedSubject === 'Kannada' && lesson.language === 'kn') ||
         (selectedSubject === 'Hindi' && lesson.language === 'hi');
       if (!matchesSubject) return false;
@@ -61,12 +60,11 @@ export const LessonListView: React.FC<LessonListViewProps> = ({
       ? t.lessonList.allClassesLabel
       : t.home.classes[selectedClass].toUpperCase();
   const rightEyebrow = selectedSubject
-    ? t.home.subjects[selectedSubject].name.toUpperCase()
+    ? t.home.subjects[selectedSubject].toUpperCase()
     : t.lessonList.sampleLessonsSuffix;
 
   return (
     <div className="space-y-5">
-      {/* Back to Learn Pill */}
       <div>
         <button
           type="button"
@@ -78,7 +76,6 @@ export const LessonListView: React.FC<LessonListViewProps> = ({
         </button>
       </div>
 
-      {/* Header */}
       <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#064E3B] dark:text-[#6EE7B7]">
           {classLabel} / {rightEyebrow}
@@ -127,7 +124,7 @@ export const LessonListView: React.FC<LessonListViewProps> = ({
             onClick={onClearSubject}
             className="min-h-[48px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border border-[#A7F3D0] bg-[#E6F4EE] text-[#064E3B] dark:bg-[#114B3B] dark:text-[#6EE7B7] dark:border-[#6EE7B7]/40 cursor-pointer indic-safe"
           >
-            {t.home.subjects[selectedSubject].name} ×
+            {t.home.subjects[selectedSubject]} ×
           </button>
         )}
       </div>

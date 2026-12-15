@@ -15,7 +15,7 @@ export const QrNoticeboardView: React.FC<QrNoticeboardViewProps> = ({
   lesson,
   onBackToLesson,
 }) => {
-  const lanAddress = `vidyasetu.local/l/${lesson.slug}`;
+  const lanAddress = `vidyasetu.local/l/${lesson.id}`;
 
   return (
     <div className="space-y-6">
@@ -52,7 +52,7 @@ export const QrNoticeboardView: React.FC<QrNoticeboardViewProps> = ({
 
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           <span className="px-3 py-1 rounded-lg bg-slate-100 text-[#334155] text-xs font-semibold indic-safe">
-            {t.home.classes[lesson.grade]} · {t.home.subjects[lesson.subject].name}
+            {t.home.classes[lesson.grade]} · {t.home.subjects[lesson.subject]}
           </span>
           <span className="px-3 py-1 rounded-lg bg-[#E6F4EE] text-[#064E3B] text-xs font-semibold indic-safe">
             {t.contentLanguages[lesson.language]}

@@ -1,14 +1,14 @@
 import React, { useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Upload, WifiOff } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, FileText, Upload, WifiOff } from 'lucide-react';
 import { ContentLanguage, GradeLevel, SubjectType } from '../types.ts';
 import { UiTranslation } from '../i18n/translations.ts';
-import { NewTeacherUploadInput } from '../store/useVidyaSetuStore.ts';
+import { TeacherUploadInput } from '../store/VidyaSetuContext.tsx';
 import { AutoTeacherSvgPreview } from './Illustrations.tsx';
 
 interface TeacherWorkspaceViewProps {
   t: UiTranslation;
   isOffline: boolean;
-  onSubmitUpload: (input: NewTeacherUploadInput) => void;
+  onSubmitUpload: (input: TeacherUploadInput) => void;
 }
 
 const GRADES: GradeLevel[] = ['Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5'];
@@ -29,6 +29,7 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
   const [grade, setGrade] = useState<GradeLevel>('Class 2');
   const [subject, setSubject] = useState<SubjectType>('Mathematics');
   const [title, setTitle] = useState('Count with mangoes');
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [language, setLanguage] = useState<ContentLanguage>('en');
 
   const [fileName, setFileName] = useState('count-with-mangoes.html');
@@ -36,6 +37,9 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
   const [fileError, setFileError] = useState<string | null>(null);
   const [activityType, setActivityType] = useState<'counting' | 'match' | 'reading'>('counting');
   const [prompt, setPrompt] = useState('Count the mangoes in Asha’s basket.');
+  const [lessonText, setLessonText] = useState(
+    'Asha has mangoes in a basket. Touch each mango once as you say its number: 1, 2, 3.'
+  );
   const [correctAnswer, setCorrectAnswer] = useState('3');
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -51,7 +55,30 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
     setSizeKb(kb);
   };
 
+  const handleUseSampleFile = () => {
+    setFileError(null);
+    setFileName('count-with-mangoes.html');
+    setSizeKb(68);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleStep1Next = () => {
+    if (!title.trim()) {
+      setTitleError(t.teacher.titleRequiredError);
+      return;
+    }
+    setTitleError(null);
+    setStep(2);
+  };
+
   const handleFinalSubmit = () => {
+    if (!title.trim()) {
+      setStep(1);
+      setTitleError(t.teacher.titleRequiredError);
+      return;
+    }
     onSubmitUpload({
       grade,
       subject,
@@ -61,6 +88,7 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
       sizeKb,
       activityType,
       prompt,
+      lessonText,
       correctAnswer,
     });
     setSubmittedWasOffline(isOffline);
@@ -70,8 +98,11 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
   const handleStartAnother = () => {
     setSubmitted(false);
     setStep(1);
+    setTitleError(null);
     setFileError(null);
   };
+
+  const is2G3GSafe = sizeKb < 500;
 
   return (
     <div className="space-y-5">
@@ -96,7 +127,14 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
               key={label}
               type="button"
               onClick={() => {
-                if (!submitted) setStep(stepNum);
+                if (!submitted) {
+                  if (stepNum > 1 && !title.trim()) {
+                    setTitleError(t.teacher.titleRequiredError);
+                    setStep(1);
+                    return;
+                  }
+                  setStep(stepNum);
+                }
               }}
               className={`min-h-[48px] px-4 py-2.5 rounded-xl text-xs font-bold text-left border cursor-pointer transition-colors indic-safe ${
                 isCurrent
@@ -132,7 +170,7 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
           </h2>
 
           <div className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] p-4 text-sm font-semibold text-[#334155] dark:text-slate-200">
-            {title} · {t.home.classes[grade]} · {t.home.subjects[subject].name} ·{' '}
+            {title} · {t.home.classes[grade]} · {t.home.subjects[subject]} ·{' '}
             {t.contentLanguages[language]} · <span className="font-mono-tabular">{sizeKb} KB</span>
           </div>
 
@@ -176,7 +214,7 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
               >
                 {SUBJECTS.map((s) => (
                   <option key={s} value={s}>
-                    {t.home.subjects[s].name}
+                    {t.home.subjects[s]}
                   </option>
                 ))}
               </select>
@@ -190,9 +228,19 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
             <input
               type="text"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-sm font-semibold text-[#0F172A] dark:text-white"
+              onChange={(e) => {
+                setTitle(e.target.value);
+                if (e.target.value.trim()) setTitleError(null);
+              }}
+              className={`w-full min-h-[48px] px-3.5 rounded-xl border bg-[#F8FAFC] dark:bg-[#1E293B] text-sm font-semibold text-[#0F172A] dark:text-white ${
+                titleError ? 'border-[#EF4444]' : 'border-[#E2E8F0] dark:border-[#334155]'
+              }`}
             />
+            {titleError && (
+              <p className="mt-1.5 text-xs font-semibold text-[#991B1B] dark:text-rose-300">
+                {titleError}
+              </p>
+            )}
           </div>
 
           <div>
@@ -224,7 +272,7 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
           <div className="pt-2 flex justify-end">
             <button
               type="button"
-              onClick={() => setStep(2)}
+              onClick={handleStep1Next}
               className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[#064E3B] text-white dark:bg-[#114B3B] dark:text-[#6EE7B7] dark:border dark:border-[#6EE7B7]/40 text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer indic-safe"
             >
               <span>{t.teacher.nextStep}</span>
@@ -241,8 +289,14 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
                 <span className="text-sm font-bold text-[#0F172A] dark:text-white font-mono-tabular">
                   {fileName}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#E6F4EE] text-[#065F46] dark:bg-[#0F2922] dark:text-[#6EE7B7] text-xs font-bold">
-                  {t.teacher.safeBadge}
+                <span
+                  className={`px-2.5 py-0.5 rounded-lg text-xs font-bold ${
+                    is2G3GSafe
+                      ? 'bg-[#E6F4EE] text-[#065F46] dark:bg-[#0F2922] dark:text-[#6EE7B7]'
+                      : 'bg-[#FEF3C7] text-[#92400E] dark:bg-[#292214] dark:text-[#FDE68A]'
+                  }`}
+                >
+                  {is2G3GSafe ? t.teacher.safeBadge : t.teacher.largeBadge}
                 </span>
               </div>
               <p className="mt-1 text-xs text-[#64748B] dark:text-slate-400 font-mono-tabular">
@@ -250,7 +304,7 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
               </p>
             </div>
 
-            <div>
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -260,8 +314,16 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
               />
               <button
                 type="button"
+                onClick={handleUseSampleFile}
+                className="min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111827] text-xs font-semibold text-[#475569] dark:text-slate-300 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap indic-safe"
+              >
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                <span>{t.teacher.useSampleFile}</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="min-h-[48px] px-4 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111827] text-xs font-bold text-[#0F172A] dark:text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="min-h-[48px] px-4 py-2 rounded-xl border border-[#064E3B] bg-[#E6F4EE] text-[#064E3B] dark:bg-[#114B3B] dark:text-[#6EE7B7] dark:border-[#6EE7B7]/40 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap indic-safe"
               >
                 <Upload className="w-3.5 h-3.5 shrink-0" />
                 <span>{t.teacher.replaceFile}</span>
@@ -294,26 +356,40 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
 
           <div>
             <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1.5">
-              {t.teacher.promptLabel}
+              {t.teacher.lessonTextLabel}
             </label>
-            <input
-              type="text"
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-sm font-semibold text-[#0F172A] dark:text-white"
+            <textarea
+              rows={3}
+              value={lessonText}
+              onChange={(e) => setLessonText(e.target.value)}
+              className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] p-3.5 text-sm font-medium text-[#0F172A] dark:text-white"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1.5">
-              {t.teacher.correctAnswerLabel}
-            </label>
-            <input
-              type="text"
-              value={correctAnswer}
-              onChange={(e) => setCorrectAnswer(e.target.value)}
-              className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-sm font-semibold text-[#0F172A] dark:text-white"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1.5">
+                {t.teacher.promptLabel}
+              </label>
+              <input
+                type="text"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-sm font-semibold text-[#0F172A] dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1.5">
+                {t.teacher.correctAnswerLabel}
+              </label>
+              <input
+                type="text"
+                value={correctAnswer}
+                onChange={(e) => setCorrectAnswer(e.target.value)}
+                className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-sm font-semibold text-[#0F172A] dark:text-white"
+              />
+            </div>
           </div>
 
           <div className="pt-2 flex items-center justify-between gap-3">
@@ -344,13 +420,16 @@ export const TeacherWorkspaceView: React.FC<TeacherWorkspaceViewProps> = ({
               {t.teacher.previewEyebrow}
             </p>
             <AutoTeacherSvgPreview
+              title={title}
+              grade={grade}
               subject={subject}
               language={language}
+              sizeKb={sizeKb}
               activityType={activityType}
             />
             <p className="text-sm font-bold text-[#0F172A] dark:text-white">{title}</p>
             <p className="text-xs font-semibold text-[#64748B] dark:text-slate-400">
-              {t.home.classes[grade]} · {t.home.subjects[subject].name} ·{' '}
+              {t.home.classes[grade]} · {t.home.subjects[subject]} ·{' '}
               {t.contentLanguages[language]} ·{' '}
               <span className="font-mono-tabular">{sizeKb} KB</span>
             </p>

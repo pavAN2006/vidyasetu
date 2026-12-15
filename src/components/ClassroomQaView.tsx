@@ -168,11 +168,11 @@ export const ClassroomQaView: React.FC<ClassroomQaViewProps> = ({
               onChange={(e) => setQuestionSubject(e.target.value)}
               className="min-h-[40px] px-3 py-1 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-xs font-semibold text-[#0F172A] dark:text-white"
             >
-              <option value="Maths">{t.home.subjects.Mathematics.name}</option>
-              <option value="EVS">{t.home.subjects.EVS.name}</option>
-              <option value="English">{t.home.subjects.English.name}</option>
-              <option value="ಕನ್ನಡ">{t.home.subjects.Kannada.name}</option>
-              <option value="हिन्दी">{t.home.subjects.Hindi.name}</option>
+              <option value="Maths">{t.home.subjects.Mathematics}</option>
+              <option value="EVS">{t.home.subjects.EVS}</option>
+              <option value="English">{t.home.subjects.English}</option>
+              <option value="ಕನ್ನಡ">{t.home.subjects.Kannada}</option>
+              <option value="हिन्दी">{t.home.subjects.Hindi}</option>
             </select>
           </div>
         </div>

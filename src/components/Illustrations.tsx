@@ -1,15 +1,10 @@
 import React from 'react';
-import { ContentLanguage, LessonVisualType, SubjectType } from '../types.ts';
+import { ContentLanguage, GradeLevel, LessonVisualType, SubjectType } from '../types.ts';
 import { generateQrMatrix } from '../lib/qrCode.ts';
 
 export const MangoSvg: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
   <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M34 12C34 12 37 6 42 7"
-      stroke="#78350F"
-      strokeWidth="3"
-      strokeLinecap="round"
-    />
+    <path d="M34 12C34 12 37 6 42 7" stroke="#78350F" strokeWidth="3" strokeLinecap="round" />
     <path
       d="M35 12C41 9 48 11 49 16C44 18 38 17 35 12Z"
       fill="#10B981"
@@ -23,52 +18,27 @@ export const MangoSvg: React.FC<{ className?: string }> = ({ className = 'w-12 h
       stroke="#D97706"
       strokeWidth="2.5"
     />
-    <path
-      d="M23 26C21 30 21 36 23 41"
-      stroke="#FEF3C7"
-      strokeWidth="3"
-      strokeLinecap="round"
-    />
+    <path d="M23 26C21 30 21 36 23 41" stroke="#FEF3C7" strokeWidth="3" strokeLinecap="round" />
   </svg>
 );
 
 export const AppleSvg: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
   <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M32 16V9"
-      stroke="#78350F"
-      strokeWidth="3"
-      strokeLinecap="round"
-    />
-    <path
-      d="M32 13C38 9 45 10 46 15C41 18 35 17 32 13Z"
-      fill="#10B981"
-      stroke="#065F46"
-      strokeWidth="2"
-    />
+    <path d="M32 16V9" stroke="#78350F" strokeWidth="3" strokeLinecap="round" />
+    <path d="M32 13C38 9 45 10 46 15C41 18 35 17 32 13Z" fill="#10B981" stroke="#065F46" strokeWidth="2" />
     <path
       d="M32 18C27 16 15 17 14 31C13 44 21 54 28 54C30 54 31 52 32 52C33 52 34 54 36 54C43 54 51 44 50 31C49 17 37 16 32 18Z"
       fill="#EF4444"
       stroke="#B91C1C"
       strokeWidth="2.5"
     />
-    <path
-      d="M21 26C19 30 19 35 21 39"
-      stroke="#FCA5A5"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-    />
+    <path d="M21 26C19 30 19 35 21 39" stroke="#FCA5A5" strokeWidth="2.5" strokeLinecap="round" />
   </svg>
 );
 
 export const BananaSvg: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
   <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M46 13L50 10"
-      stroke="#78350F"
-      strokeWidth="3.5"
-      strokeLinecap="round"
-    />
+    <path d="M46 13L50 10" stroke="#78350F" strokeWidth="3.5" strokeLinecap="round" />
     <path
       d="M14 44C23 48 39 45 48 32C52 25 51 17 47 13C44 19 41 26 35 32C28 38 20 39 12 38C11 40 12 43 14 44Z"
       fill="#FDE047"
@@ -76,6 +46,56 @@ export const BananaSvg: React.FC<{ className?: string }> = ({ className = 'w-12 
       strokeWidth="2.5"
       strokeLinejoin="round"
     />
+  </svg>
+);
+
+export const CowSvg: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => (
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    <path d="M16 20L10 14M48 20L54 14" stroke="#78350F" strokeWidth="3" strokeLinecap="round" />
+    <rect x="16" y="18" width="32" height="28" rx="10" fill="#FFFFFF" stroke="#334155" strokeWidth="2.5" />
+    <circle cx="24" cy="28" r="3" fill="#0F172A" />
+    <circle cx="40" cy="28" r="3" fill="#0F172A" />
+    <rect x="20" y="34" width="24" height="12" rx="6" fill="#FBCFE8" stroke="#DB2777" strokeWidth="2" />
+    <circle cx="27" cy="40" r="1.8" fill="#9D174D" />
+    <circle cx="37" cy="40" r="1.8" fill="#9D174D" />
+  </svg>
+);
+
+export const ElephantSvg: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => (
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    <circle cx="15" cy="30" r="10" fill="#CBD5E1" stroke="#475569" strokeWidth="2.2" />
+    <circle cx="49" cy="30" r="10" fill="#CBD5E1" stroke="#475569" strokeWidth="2.2" />
+    <circle cx="32" cy="28" r="14" fill="#94A3B8" stroke="#334155" strokeWidth="2.5" />
+    <path d="M32 34V48C32 51 36 53 39 50" stroke="#334155" strokeWidth="5" strokeLinecap="round" />
+    <circle cx="26" cy="25" r="2.2" fill="#0F172A" />
+    <circle cx="38" cy="25" r="2.2" fill="#0F172A" />
+  </svg>
+);
+
+export const PeacockSvg: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => (
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    <path d="M12 38C12 20 21 12 32 12C43 12 52 20 52 38" fill="#A7F3D0" stroke="#059669" strokeWidth="2.5" />
+    <circle cx="21" cy="24" r="3" fill="#2563EB" />
+    <circle cx="32" cy="19" r="3" fill="#2563EB" />
+    <circle cx="43" cy="24" r="3" fill="#2563EB" />
+    <ellipse cx="32" cy="42" rx="9" ry="12" fill="#0284C7" stroke="#0369A1" strokeWidth="2" />
+    <circle cx="32" cy="30" r="5" fill="#0284C7" />
+    <path d="M32 31L36 32L32 34Z" fill="#F59E0B" />
+  </svg>
+);
+
+export const ShapeSvg: React.FC<{ kind: 'circle' | 'square' | 'triangle'; className?: string }> = ({
+  kind,
+  className = 'w-10 h-10',
+}) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    {kind === 'circle' && <circle cx="24" cy="24" r="16" fill="#DBEAFE" stroke="#2563EB" strokeWidth="3" />}
+    {kind === 'square' && (
+      <rect x="9" y="9" width="30" height="30" rx="4" fill="#D1FAE5" stroke="#059669" strokeWidth="3" />
+    )}
+    {kind === 'triangle' && (
+      <path d="M24 8L41 38H7L24 8Z" fill="#FFEDD5" stroke="#EA580C" strokeWidth="3" strokeLinejoin="round" />
+    )}
   </svg>
 );
 
@@ -144,17 +164,10 @@ export const LessonVisualCards: React.FC<{
           {visualType === 'mangoes' && <MangoSvg className="w-12 h-12 mb-2" />}
 
           {visualType === 'shapes' && (
-            <svg viewBox="0 0 48 48" fill="none" className="w-12 h-12 mb-2" aria-hidden="true">
-              {idx === 0 && (
-                <circle cx="24" cy="24" r="16" fill="#DBEAFE" stroke="#2563EB" strokeWidth="3" />
-              )}
-              {idx === 1 && (
-                <rect x="9" y="9" width="30" height="30" rx="4" fill="#D1FAE5" stroke="#059669" strokeWidth="3" />
-              )}
-              {idx >= 2 && (
-                <path d="M24 8L41 38H7L24 8Z" fill="#FFEDD5" stroke="#EA580C" strokeWidth="3" strokeLinejoin="round" />
-              )}
-            </svg>
+            <ShapeSvg
+              kind={idx === 0 ? 'circle' : idx === 1 ? 'square' : 'triangle'}
+              className="w-12 h-12 mb-2"
+            />
           )}
 
           {(visualType === 'leaves' || visualType === 'plants') && (
@@ -215,12 +228,19 @@ export const LessonVisualCards: React.FC<{
 
           {(visualType === 'family' || visualType === 'book') && (
             <svg viewBox="0 0 48 48" fill="none" className="w-12 h-12 mb-2" aria-hidden="true">
-              <circle cx="24" cy="17" r="7" fill="#D1FAE5" stroke="#064E3B" strokeWidth="2.5" />
               <path
-                d="M11 38C11 31 16.5 27 24 27C31.5 27 37 31 37 38"
+                d="M10 14h10a4 4 0 0 1 4 4v18a3 3 0 0 0-3-3H10V14Z"
+                fill="#E6F4EE"
                 stroke="#064E3B"
                 strokeWidth="2.5"
-                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M38 14H28a4 4 0 0 0-4 4v18a3 3 0 0 1 3-3h11V14Z"
+                fill="#FFFFFF"
+                stroke="#064E3B"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
               />
             </svg>
           )}
@@ -240,10 +260,13 @@ export const LessonVisualCards: React.FC<{
 };
 
 export const AutoTeacherSvgPreview: React.FC<{
+  title: string;
+  grade: GradeLevel;
   subject: SubjectType;
   language: ContentLanguage;
+  sizeKb: number;
   activityType: 'counting' | 'match' | 'reading';
-}> = ({ subject, language, activityType }) => {
+}> = ({ title, grade, subject, language, sizeKb, activityType }) => {
   const badgeColor =
     subject === 'Mathematics'
       ? '#3B82F6'
@@ -255,25 +278,27 @@ export const AutoTeacherSvgPreview: React.FC<{
       ? '#F59E0B'
       : '#8B5CF6';
 
+  const shortTitle = title.trim().slice(0, 28) || 'Untitled lesson';
+  const langLabel = language === 'en' ? 'EN' : language === 'kn' ? 'ಕನ್ನಡ' : 'हिन्दी';
+
   return (
     <div className="flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0B1120] p-4">
-      <svg viewBox="0 0 240 88" className="w-full max-w-[240px] h-[88px]" aria-hidden="true">
-        <rect x="2" y="2" width="236" height="84" rx="12" fill="#FFFFFF" stroke={badgeColor} strokeWidth="2" />
-        <rect x="14" y="16" width="56" height="56" rx="10" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.5" />
-        <circle cx="42" cy="44" r="14" fill="#FBBF24" stroke="#D97706" strokeWidth="2" />
-        <path d="M42 29C45 25 49 26 50 29" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="84" y="20" width="90" height="10" rx="5" fill="#0F172A" opacity="0.85" />
-        <rect x="84" y="38" width="132" height="8" rx="4" fill="#64748B" opacity="0.45" />
-        <rect x="84" y="54" width="64" height="16" rx="8" fill="#E6F4EE" />
-        <text
-          x="116"
-          y="65"
-          textAnchor="middle"
-          fill="#064E3B"
-          fontSize="9"
-          fontWeight="700"
-        >
-          {activityType.toUpperCase()} · {language.toUpperCase()}
+      <svg viewBox="0 0 320 104" className="w-full max-w-[340px] h-[104px]" role="img" aria-label={`SVG preview for ${shortTitle}`}>
+        <rect x="2" y="2" width="316" height="100" rx="14" fill="#FFFFFF" stroke={badgeColor} strokeWidth="2" />
+        <rect x="14" y="16" width="72" height="72" rx="12" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.5" />
+        <circle cx="50" cy="54" r="17" fill="#FBBF24" stroke="#D97706" strokeWidth="2" />
+        <path d="M50 35C54 29 59 30 61 35" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" />
+
+        <text x="100" y="34" fill="#0F172A" fontSize="14" fontWeight="700">
+          {shortTitle}
+        </text>
+        <text x="100" y="54" fill="#475569" fontSize="11" fontWeight="600">
+          {grade} · {subject} · {sizeKb} KB
+        </text>
+
+        <rect x="100" y="66" width="110" height="22" rx="8" fill="#E6F4EE" />
+        <text x="155" y="80" textAnchor="middle" fill="#064E3B" fontSize="10" fontWeight="700">
+          {activityType.toUpperCase()} · {langLabel}
         </text>
       </svg>
     </div>

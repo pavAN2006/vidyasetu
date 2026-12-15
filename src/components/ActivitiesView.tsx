@@ -12,7 +12,15 @@ import {
 import { ActiveActivityGame, GradeLevel, UiLanguage } from '../types.ts';
 import { UiTranslation } from '../i18n/translations.ts';
 import { speakText, stopSpeaking } from '../lib/speech.ts';
-import { AppleSvg, BananaSvg, MangoSvg } from './Illustrations.tsx';
+import {
+  AppleSvg,
+  BananaSvg,
+  CowSvg,
+  ElephantSvg,
+  MangoSvg,
+  PeacockSvg,
+  ShapeSvg,
+} from './Illustrations.tsx';
 
 interface ActivitiesViewProps {
   t: UiTranslation;
@@ -20,43 +28,267 @@ interface ActivitiesViewProps {
   selectedClass: GradeLevel;
   activeGame: ActiveActivityGame;
   onSelectGame: (game: ActiveActivityGame) => void;
-  onAwardStar: () => void;
+  onCompleteRound: (grade: GradeLevel) => void;
 }
 
-interface FruitItem {
-  id: 'mango' | 'apple' | 'banana';
-  english: string;
-  englishLower: string;
-  kannada: string;
-  positionHint: string;
+type MatchLang = 'kn' | 'hi';
+type RoundKey = 'fruits' | 'animals' | 'shapes';
+
+interface MatchItem {
+  id: string;
+  labels: Record<UiLanguage, string>;
+  knWord: string;
+  hiWord: string;
+  renderIcon: () => React.ReactNode;
 }
 
-const FRUIT_ITEMS: FruitItem[] = [
+interface MatchRound {
+  key: RoundKey;
+  items: MatchItem[];
+  rightOrderIds: [string, string, string];
+}
+
+const MATCH_ROUNDS: MatchRound[] = [
   {
-    id: 'mango',
-    english: 'Mango',
-    englishLower: 'mango',
-    kannada: 'ಮಾವಿನ ಹಣ್ಣು',
-    positionHint: 'bottom word',
+    key: 'fruits',
+    rightOrderIds: ['apple', 'banana', 'mango'],
+    items: [
+      {
+        id: 'mango',
+        labels: { en: 'Mango', kn: 'ಮಾವಿನ ಹಣ್ಣು (Mango)', hi: 'आम (Mango)' },
+        knWord: 'ಮಾವಿನ ಹಣ್ಣು',
+        hiWord: 'आम',
+        renderIcon: () => <MangoSvg className="w-9 h-9" />,
+      },
+      {
+        id: 'apple',
+        labels: { en: 'Apple', kn: 'ಸೇಬು (Apple)', hi: 'सेब (Apple)' },
+        knWord: 'ಸೇಬು',
+        hiWord: 'सेब',
+        renderIcon: () => <AppleSvg className="w-9 h-9" />,
+      },
+      {
+        id: 'banana',
+        labels: { en: 'Banana', kn: 'ಬಾಳೆಹಣ್ಣು (Banana)', hi: 'केला (Banana)' },
+        knWord: 'ಬಾಳೆಹಣ್ಣು',
+        hiWord: 'केला',
+        renderIcon: () => <BananaSvg className="w-9 h-9" />,
+      },
+    ],
   },
   {
-    id: 'apple',
-    english: 'Apple',
-    englishLower: 'apple',
-    kannada: 'ಸೇಬು',
-    positionHint: 'top word',
+    key: 'animals',
+    rightOrderIds: ['elephant', 'cow', 'peacock'],
+    items: [
+      {
+        id: 'cow',
+        labels: { en: 'Cow', kn: 'ಹಸು (Cow)', hi: 'गाय (Cow)' },
+        knWord: 'ಹಸು',
+        hiWord: 'गाय',
+        renderIcon: () => <CowSvg className="w-9 h-9" />,
+      },
+      {
+        id: 'elephant',
+        labels: { en: 'Elephant', kn: 'ಆನೆ (Elephant)', hi: 'हाथी (Elephant)' },
+        knWord: 'ಆನೆ',
+        hiWord: 'हाथी',
+        renderIcon: () => <ElephantSvg className="w-9 h-9" />,
+      },
+      {
+        id: 'peacock',
+        labels: { en: 'Peacock', kn: 'ನವಿಲು (Peacock)', hi: 'मोर (Peacock)' },
+        knWord: 'ನವಿಲು',
+        hiWord: 'मोर',
+        renderIcon: () => <PeacockSvg className="w-9 h-9" />,
+      },
+    ],
   },
   {
-    id: 'banana',
-    english: 'Banana',
-    englishLower: 'banana',
-    kannada: 'ಬಾಳೆಹಣ್ಣು',
-    positionHint: 'middle word',
+    key: 'shapes',
+    rightOrderIds: ['triangle', 'circle', 'square'],
+    items: [
+      {
+        id: 'circle',
+        labels: { en: 'Circle', kn: 'ವೃತ್ತ (Circle)', hi: 'गोला (Circle)' },
+        knWord: 'ವೃತ್ತ',
+        hiWord: 'गोला',
+        renderIcon: () => <ShapeSvg kind="circle" className="w-9 h-9" />,
+      },
+      {
+        id: 'square',
+        labels: { en: 'Square', kn: 'ಚೌಕ (Square)', hi: 'वर्ग (Square)' },
+        knWord: 'ಚೌಕ',
+        hiWord: 'वर्ग',
+        renderIcon: () => <ShapeSvg kind="square" className="w-9 h-9" />,
+      },
+      {
+        id: 'triangle',
+        labels: { en: 'Triangle', kn: 'ತ್ರಿಕೋನ (Triangle)', hi: 'त्रिभुज (Triangle)' },
+        knWord: 'ತ್ರಿಕೋನ',
+        hiWord: 'त्रिभुज',
+        renderIcon: () => <ShapeSvg kind="triangle" className="w-9 h-9" />,
+      },
+    ],
   },
 ];
 
-// Right-column order matching specification: ಸೇಬು (Apple), ಬಾಳೆಹಣ್ಣು (Banana), ಮಾವಿನ ಹಣ್ಣು (Mango)
-const KANNADA_WORDS_ORDER: FruitItem[] = [FRUIT_ITEMS[1], FRUIT_ITEMS[2], FRUIT_ITEMS[0]];
+interface MathPuzzle {
+  id: string;
+  grade: GradeLevel;
+  title: Record<UiLanguage, string>;
+  subtitle: Record<UiLanguage, string>;
+  hintBody: Record<UiLanguage, string>;
+  successBody: Record<UiLanguage, string>;
+  kind: 'mango' | 'apple' | 'banana';
+  totalCount: number;
+  subtractCount?: number;
+  splitAfter?: number;
+  options: [number, number, number, number];
+  answer: number;
+}
+
+const MATH_PUZZLES: MathPuzzle[] = [
+  {
+    id: 'math-1',
+    grade: 'Class 2',
+    title: { en: 'How many mangoes?', kn: 'ಎಷ್ಟು ಮಾವಿನ ಹಣ್ಣುಗಳಿವೆ?', hi: 'कितने आम हैं?' },
+    subtitle: {
+      en: 'Count the mangoes. Tap the right number.',
+      kn: 'ಮಾವಿನ ಹಣ್ಣುಗಳನ್ನು ಎಣಿಸಿ. ಸರಿಯಾದ ಸಂಖ್ಯೆ ಟ್ಯಾಪ್ ಮಾಡಿ.',
+      hi: 'आम गिनें। सही संख्या पर टैप करें।',
+    },
+    hintBody: {
+      en: 'Point to each mango as you count: 1, 2, 3, 4, 5.',
+      kn: 'ಪ್ರತಿ ಹಣ್ಣನ್ನು ತೋರಿಸುತ್ತಾ ಎಣಿಸಿ: 1, 2, 3, 4, 5.',
+      hi: 'गिनते समय हर आम पर उंगली रखें: 1, 2, 3, 4, 5।',
+    },
+    successBody: {
+      en: 'There are five mangoes. You counted each one once.',
+      kn: 'ಇಲ್ಲಿ ಐದು ಮಾವಿನ ಹಣ್ಣುಗಳಿವೆ. ನೀವು ಪ್ರತಿಯೊಂದನ್ನು ಒಮ್ಮೆ ಎಣಿಸಿದ್ದೀರಿ.',
+      hi: 'यहाँ पाँच आम हैं। आपने हर एक को एक बार गिना।',
+    },
+    kind: 'mango',
+    totalCount: 5,
+    options: [3, 4, 5, 6],
+    answer: 5,
+  },
+  {
+    id: 'math-2',
+    grade: 'Class 2',
+    title: {
+      en: '4 apples + 2 apples = ?',
+      kn: '4 ಸೇಬು + 2 ಸೇಬು = ?',
+      hi: '4 सेब + 2 सेब = ?',
+    },
+    subtitle: {
+      en: 'Add both groups of apples together.',
+      kn: 'ಎರಡೂ ಗುಂಪಿನ ಸೇಬುಗಳನ್ನು ಒಟ್ಟಿಗೆ ಎಣಿಸಿ.',
+      hi: 'दोनों समूहों के सेबों को जोड़ें।',
+    },
+    hintBody: {
+      en: 'Count the first 4 apples, then count 2 more: 5, 6.',
+      kn: 'ಮೊದಲ 4 ಸೇಬುಗಳನ್ನು ಎಣಿಸಿ, ನಂತರ ಇನ್ನೂ 2 ಎಣಿಸಿ: 5, 6.',
+      hi: 'पहले 4 सेब गिनें, फिर 2 और गिनें: 5, 6।',
+    },
+    successBody: {
+      en: '4 apples plus 2 apples makes 6 apples!',
+      kn: '4 ಸೇಬು ಮತ್ತು 2 ಸೇಬು ಸೇರಿಸಿದರೆ 6 ಸೇಬುಗಳಾಗುತ್ತವೆ!',
+      hi: '4 सेब और 2 सेब मिलाकर 6 सेब होते हैं!',
+    },
+    kind: 'apple',
+    totalCount: 6,
+    splitAfter: 4,
+    options: [5, 6, 7, 8],
+    answer: 6,
+  },
+  {
+    id: 'math-3',
+    grade: 'Class 3',
+    title: {
+      en: '7 mangoes − 3 eaten = ?',
+      kn: '7 ಮಾವಿನ ಹಣ್ಣು − 3 ತಿಂದರೆ = ?',
+      hi: '7 आम − 3 खाए गए = ?',
+    },
+    subtitle: {
+      en: 'Count how many bright mangoes are left.',
+      kn: 'ಉಳಿದಿರುವ ಹಣ್ಣುಗಳು ಎಷ್ಟು ಎಂದು ಎಣಿಸಿ.',
+      hi: 'गिनें कि कितने आम बचे हैं।',
+    },
+    hintBody: {
+      en: 'Start with 7 mangoes. 3 are faded out. Count the bright ones: 1, 2, 3, 4.',
+      kn: '7 ಹಣ್ಣುಗಳಲ್ಲಿ 3 ತೆಗೆದರೆ ಉಳಿದವುಗಳನ್ನು ಎಣಿಸಿ: 1, 2, 3, 4.',
+      hi: '7 में से 3 कम करें और बचे हुए आम गिनें: 1, 2, 3, 4।',
+    },
+    successBody: {
+      en: '7 minus 3 leaves 4 mangoes!',
+      kn: '7 ರಲ್ಲಿ 3 ಹೋದರೆ 4 ಮಾವಿನ ಹಣ್ಣುಗಳು ಉಳಿಯುತ್ತವೆ!',
+      hi: '7 में से 3 घटाने पर 4 आम बचते हैं!',
+    },
+    kind: 'mango',
+    totalCount: 7,
+    subtractCount: 3,
+    options: [3, 4, 5, 6],
+    answer: 4,
+  },
+  {
+    id: 'math-4',
+    grade: 'Class 4',
+    title: {
+      en: '3 bananas + 5 bananas = ?',
+      kn: '3 ಬಾಳೆಹಣ್ಣು + 5 ಬಾಳೆಹಣ್ಣು = ?',
+      hi: '3 केले + 5 केले = ?',
+    },
+    subtitle: {
+      en: 'Count all the bananas in both groups.',
+      kn: 'ಎರಡೂ ಗುಂಪಿನ ಬಾಳೆಹಣ್ಣುಗಳನ್ನು ಎಣಿಸಿ.',
+      hi: 'दोनों समूहों के सभी केले गिनें।',
+    },
+    hintBody: {
+      en: 'Count 3 bananas first, then count 5 more up to 8.',
+      kn: 'ಮೊದಲು 3 ಎಣಿಸಿ, ನಂತರ ಇನ್ನೂ 5 ಸೇರಿಸಿ 8 ರವರೆಗೆ ಎಣಿಸಿ.',
+      hi: 'पहले 3 केले गिनें, फिर 5 और गिनकर 8 तक पहुँचें।',
+    },
+    successBody: {
+      en: '3 plus 5 equals 8 bananas!',
+      kn: '3 ಮತ್ತು 5 ಸೇರಿಸಿದರೆ 8 ಬಾಳೆಹಣ್ಣುಗಳಾಗುತ್ತವೆ!',
+      hi: '3 और 5 मिलकर 8 केले होते हैं!',
+    },
+    kind: 'banana',
+    totalCount: 8,
+    splitAfter: 3,
+    options: [7, 8, 9, 10],
+    answer: 8,
+  },
+  {
+    id: 'math-5',
+    grade: 'Class 5',
+    title: {
+      en: '2 groups of 4 mangoes = ?',
+      kn: '4 ರ 2 ಗುಂಪುಗಳು = ?',
+      hi: '4 आमों के 2 समूह = ?',
+    },
+    subtitle: {
+      en: 'Skip-count by 4s to find the total.',
+      kn: 'ಒಟ್ಟು ಎಷ್ಟು ಮಾವಿನ ಹಣ್ಣುಗಳಿವೆ ಎಂದು ಎಣಿಸಿ.',
+      hi: 'दोनों समूहों में कुल आम गिनें।',
+    },
+    hintBody: {
+      en: 'Add 4 mangoes in the first group and 4 in the second group: 4 + 4 = 8.',
+      kn: 'ಮೊದಲ ಗುಂಪಿನಲ್ಲಿ 4, ಎರಡನೇ ಗುಂಪಿನಲ್ಲಿ 4: 4 + 4 = 8.',
+      hi: 'पहले समूह में 4 और दूसरे में 4 आम हैं: 4 + 4 = 8।',
+    },
+    successBody: {
+      en: '2 groups of 4 mangoes equals 8 mangoes!',
+      kn: '4 ರ 2 ಗುಂಪುಗಳು ಎಂದರೆ 8 ಮಾವಿನ ಹಣ್ಣುಗಳು!',
+      hi: '4 के 2 समूह बराबर 8 आम होते हैं!',
+    },
+    kind: 'mango',
+    totalCount: 8,
+    splitAfter: 4,
+    options: [6, 8, 10, 12],
+    answer: 8,
+  },
+];
 
 export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
   t,
@@ -64,21 +296,25 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
   selectedClass,
   activeGame,
   onSelectGame,
-  onAwardStar,
+  onCompleteRound,
 }) => {
   // Tap-to-Match state
-  const [selectedLeftId, setSelectedLeftId] = useState<FruitItem['id'] | null>(null);
-  const [matchedIds, setMatchedIds] = useState<Array<FruitItem['id']>>([]);
-  const [lastMatchedItem, setLastMatchedItem] = useState<FruitItem | null>(null);
-  const [wrongMatchTarget, setWrongMatchTarget] = useState<FruitItem | null>(null);
-  const [speakingFruitId, setSpeakingFruitId] = useState<string | null>(null);
-  const [matchStarAwarded, setMatchStarAwarded] = useState(false);
+  const [matchLang, setMatchLang] = useState<MatchLang>(uiLanguage === 'hi' ? 'hi' : 'kn');
+  const [roundIdx, setRoundIdx] = useState(0);
+  const [selectedLeftId, setSelectedLeftId] = useState<string | null>(null);
+  const [matchedIds, setMatchedIds] = useState<string[]>([]);
+  const [lastMatchedItem, setLastMatchedItem] = useState<MatchItem | null>(null);
+  const [wrongWordId, setWrongWordId] = useState<string | null>(null);
+  const [wrongExpectedItem, setWrongExpectedItem] = useState<MatchItem | null>(null);
+  const [speakingItemId, setSpeakingItemId] = useState<string | null>(null);
+  const [roundStarAwarded, setRoundStarAwarded] = useState(false);
 
   // Math Lab state
+  const [puzzleIdx, setPuzzleIdx] = useState(0);
   const [selectedMathAnswer, setSelectedMathAnswer] = useState<number | null>(null);
   const [showVisualHint, setShowVisualHint] = useState(false);
-  const [countedMangoes, setCountedMangoes] = useState<number[]>([]);
-  const [mathStarAwarded, setMathStarAwarded] = useState(false);
+  const [countedIndices, setCountedIndices] = useState<number[]>([]);
+  const [puzzleStarAwarded, setPuzzleStarAwarded] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -86,68 +322,90 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
     };
   }, [activeGame]);
 
-  const handleSpeakFruit = (e: React.MouseEvent, item: FruitItem) => {
+  const currentRound = MATCH_ROUNDS[roundIdx];
+  const rightOrderedItems = currentRound.rightOrderIds.map(
+    (id) => currentRound.items.find((item) => item.id === id)!
+  );
+
+  const handleResetMatchRound = (nextRoundIdx = roundIdx) => {
+    stopSpeaking();
+    setSpeakingItemId(null);
+    setRoundIdx(nextRoundIdx);
+    setSelectedLeftId(null);
+    setMatchedIds([]);
+    setLastMatchedItem(null);
+    setWrongWordId(null);
+    setWrongExpectedItem(null);
+    setRoundStarAwarded(false);
+  };
+
+  const handleSpeakItem = (e: React.MouseEvent, item: MatchItem) => {
     e.stopPropagation();
-    if (speakingFruitId === item.id) {
+    if (speakingItemId === item.id) {
       stopSpeaking();
-      setSpeakingFruitId(null);
+      setSpeakingItemId(null);
       return;
     }
+    const targetWord = matchLang === 'kn' ? item.knWord : item.hiWord;
     speakText(
-      `${item.english}. ${item.kannada}`,
-      'kn',
+      `${item.labels.en}. ${targetWord}`,
+      matchLang,
       uiLanguage,
-      () => setSpeakingFruitId(item.id),
-      () => setSpeakingFruitId((prev) => (prev === item.id ? null : prev))
+      () => setSpeakingItemId(item.id),
+      () => setSpeakingItemId((prev) => (prev === item.id ? null : prev))
     );
   };
 
-  const handleTapPicture = (id: FruitItem['id']) => {
+  const handleTapPicture = (id: string) => {
     if (matchedIds.includes(id)) return;
-    setWrongMatchTarget(null);
+    setWrongWordId(null);
+    setWrongExpectedItem(null);
     setSelectedLeftId(id);
   };
 
-  const handleTapKannadaWord = (wordItem: FruitItem) => {
+  const handleTapWord = (wordItem: MatchItem) => {
     if (matchedIds.includes(wordItem.id) || !selectedLeftId) return;
-    const expected = FRUIT_ITEMS.find((f) => f.id === selectedLeftId)!;
+    const expected = currentRound.items.find((f) => f.id === selectedLeftId)!;
     if (wordItem.id === selectedLeftId) {
       const nextMatched = [...matchedIds, wordItem.id];
       setMatchedIds(nextMatched);
       setLastMatchedItem(wordItem);
-      setWrongMatchTarget(null);
+      setWrongWordId(null);
+      setWrongExpectedItem(null);
       setSelectedLeftId(null);
-      if (!matchStarAwarded) {
-        setMatchStarAwarded(true);
-        onAwardStar();
+      if (nextMatched.length === 3 && !roundStarAwarded) {
+        setRoundStarAwarded(true);
+        onCompleteRound(selectedClass);
       }
     } else {
       setLastMatchedItem(null);
-      setWrongMatchTarget(expected);
+      setWrongWordId(wordItem.id);
+      setWrongExpectedItem(expected);
+      window.setTimeout(() => {
+        setWrongWordId((prev) => (prev === wordItem.id ? null : prev));
+      }, 900);
     }
   };
 
-  const handleResetMatchGame = () => {
-    setSelectedLeftId(null);
-    setMatchedIds([]);
-    setLastMatchedItem(null);
-    setWrongMatchTarget(null);
-    setMatchStarAwarded(false);
-  };
+  const currentPuzzle = MATH_PUZZLES[puzzleIdx];
+  const mathSolved = selectedMathAnswer === currentPuzzle.answer;
+  const mathWrong =
+    selectedMathAnswer !== null && selectedMathAnswer !== currentPuzzle.answer;
 
   const handleMathChoice = (num: number) => {
     setSelectedMathAnswer(num);
-    if (num === 5 && !mathStarAwarded) {
-      setMathStarAwarded(true);
-      onAwardStar();
+    if (num === currentPuzzle.answer && !puzzleStarAwarded) {
+      setPuzzleStarAwarded(true);
+      onCompleteRound(currentPuzzle.grade);
     }
   };
 
-  const handleResetMathGame = () => {
+  const handleSelectPuzzle = (nextIdx: number) => {
+    setPuzzleIdx(nextIdx);
     setSelectedMathAnswer(null);
     setShowVisualHint(false);
-    setCountedMangoes([]);
-    setMathStarAwarded(false);
+    setCountedIndices([]);
+    setPuzzleStarAwarded(false);
   };
 
   const classUpper = t.home.classes[selectedClass].toUpperCase();
@@ -171,11 +429,10 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Card 1: Tap to match */}
           <div className="rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] p-5 flex flex-col justify-between gap-4">
             <div>
               <span className="inline-block px-3 py-1 rounded-lg bg-[#FFFBEB] text-[#92400E] border border-[#F59E0B] dark:bg-[#292214] dark:text-[#FDE68A] text-xs font-bold indic-safe">
-                ಕನ್ನಡ
+                ಕನ್ನಡ / हिन्दी
               </span>
               <h2 className="mt-3 text-xl font-bold text-[#0F172A] dark:text-white">
                 {t.activities.tapMatchCardTitle}
@@ -196,11 +453,10 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
             </div>
           </div>
 
-          {/* Card 2: Visual math lab */}
           <div className="rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] p-5 flex flex-col justify-between gap-4">
             <div>
               <span className="inline-block px-3 py-1 rounded-lg bg-[#EFF6FF] text-[#1E40AF] border border-[#3B82F6] dark:bg-[#132238] dark:text-sky-200 text-xs font-bold indic-safe">
-                {t.home.subjects.Mathematics.name}
+                {t.home.subjects.Mathematics}
               </span>
               <h2 className="mt-3 text-xl font-bold text-[#0F172A] dark:text-white">
                 {t.activities.mathLabCardTitle}
@@ -226,11 +482,13 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
   }
 
   // =========================================================================
-  // GAME A: TAP-TO-MATCH
+  // GAME A: TAP-TO-MATCH (Multi-round & Kannada / Hindi Toggle)
   // =========================================================================
   if (activeGame === 'tap_match') {
-    const selectedPicture = FRUIT_ITEMS.find((f) => f.id === selectedLeftId) || null;
+    const selectedPicture =
+      currentRound.items.find((f) => f.id === selectedLeftId) || null;
     const allMatched = matchedIds.length === 3;
+    const nextRoundIdx = (roundIdx + 1) % MATCH_ROUNDS.length;
 
     return (
       <div className="space-y-5">
@@ -244,21 +502,71 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
             <span>{t.activities.backToActivities}</span>
           </button>
 
-          <span className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] text-xs font-bold text-[#064E3B] dark:text-[#6EE7B7] font-mono-tabular">
-            {matchedIds.length} {t.activities.matchedOf}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Internal ಕನ್ನಡ / हिन्दी Language Toggle */}
+            <div className="flex items-center gap-1 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111827] p-1">
+              {(['kn', 'hi'] as MatchLang[]).map((langCode) => {
+                const active = matchLang === langCode;
+                return (
+                  <button
+                    key={langCode}
+                    type="button"
+                    onClick={() => {
+                      setMatchLang(langCode);
+                      handleResetMatchRound(roundIdx);
+                    }}
+                    aria-pressed={active}
+                    className={`min-h-[38px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap indic-safe ${
+                      active
+                        ? 'bg-[#064E3B] text-white dark:bg-[#67E8F9] dark:text-[#0F172A]'
+                        : 'text-[#475569] dark:text-slate-300'
+                    }`}
+                  >
+                    {langCode === 'kn' ? 'ಕನ್ನಡ' : 'हिन्दी'}
+                  </button>
+                );
+              })}
+            </div>
+
+            <span className="px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] text-xs font-bold text-[#064E3B] dark:text-[#6EE7B7] font-mono-tabular">
+              {matchedIds.length} {t.activities.matchedOf}
+            </span>
+          </div>
         </div>
 
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#064E3B] dark:text-[#6EE7B7]">
-            {t.activities.wordGameEyebrowPrefix} / {classUpper}
-          </p>
-          <h1 className="mt-1 text-[28px] font-bold text-[#0F172A] dark:text-white leading-tight">
-            {t.activities.tapMatchTitle}
-          </h1>
-          <p className="mt-1 text-sm text-[#475569] dark:text-slate-300">
-            {t.activities.tapMatchSubtitle}
-          </p>
+        {/* Title & Round Selector Pills */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#064E3B] dark:text-[#6EE7B7]">
+              {t.activities.wordGameEyebrowPrefix} / {classUpper} · {t.activities.roundLabel}{' '}
+              {roundIdx + 1}/3
+            </p>
+            <h1 className="mt-1 text-[28px] font-bold text-[#0F172A] dark:text-white leading-tight">
+              {t.activities.tapMatchTitle}
+            </h1>
+            <p className="mt-1 text-sm text-[#475569] dark:text-slate-300">
+              {matchLang === 'kn'
+                ? t.activities.tapMatchSubtitleKn
+                : t.activities.tapMatchSubtitleHi}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {MATCH_ROUNDS.map((r, idx) => (
+              <button
+                key={r.key}
+                type="button"
+                onClick={() => handleResetMatchRound(idx)}
+                className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer whitespace-nowrap indic-safe ${
+                  roundIdx === idx
+                    ? 'bg-[#E6F4EE] text-[#064E3B] border-[#064E3B] font-bold dark:bg-[#114B3B] dark:text-[#6EE7B7] dark:border-[#6EE7B7]'
+                    : 'bg-white text-[#475569] border-[#E2E8F0] dark:bg-[#111827] dark:text-slate-300 dark:border-[#334155]'
+                }`}
+              >
+                {t.activities.roundTitles[r.key]}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* 2-Column Matching Board */}
@@ -268,10 +576,11 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
               {t.activities.picturesCol}
             </p>
-            {FRUIT_ITEMS.map((item) => {
+            {currentRound.items.map((item) => {
               const isMatched = matchedIds.includes(item.id);
               const isSelected = selectedLeftId === item.id;
-              const isSpeaking = speakingFruitId === item.id;
+              const isSpeaking = speakingItemId === item.id;
+              const matchedWord = matchLang === 'kn' ? item.knWord : item.hiWord;
 
               return (
                 <div
@@ -296,18 +605,16 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-[#FEF3C7] dark:bg-[#292214] flex items-center justify-center shrink-0">
-                      {item.id === 'mango' && <MangoSvg className="w-9 h-9" />}
-                      {item.id === 'apple' && <AppleSvg className="w-9 h-9" />}
-                      {item.id === 'banana' && <BananaSvg className="w-9 h-9" />}
+                      {item.renderIcon()}
                     </div>
                     <div>
-                      <p className="text-base font-bold text-[#0F172A] dark:text-white">
-                        {item.english}
+                      <p className="text-base font-bold text-[#0F172A] dark:text-white indic-safe">
+                        {item.labels[uiLanguage]}
                       </p>
                       {isMatched && (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-[#064E3B] dark:text-[#6EE7B7]">
                           <Check className="w-3.5 h-3.5" />
-                          <span>{item.kannada}</span>
+                          <span>{matchedWord}</span>
                         </span>
                       )}
                     </div>
@@ -315,7 +622,7 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
 
                   <button
                     type="button"
-                    onClick={(e) => handleSpeakFruit(e, item)}
+                    onClick={(e) => handleSpeakItem(e, item)}
                     className={`min-h-[48px] px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border whitespace-nowrap cursor-pointer indic-safe ${
                       isSpeaking
                         ? 'bg-[#064E3B] text-white border-[#064E3B] dark:bg-[#67E8F9] dark:text-[#0F172A]'
@@ -334,27 +641,34 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
             })}
           </div>
 
-          {/* Right Column: WORDS · ಕನ್ನಡ */}
+          {/* Right Column: WORDS */}
           <div className="space-y-2.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
-              {t.activities.wordsCol}
+              {matchLang === 'kn' ? t.activities.wordsColKn : t.activities.wordsColHi}
             </p>
-            {KANNADA_WORDS_ORDER.map((wordItem) => {
+            {rightOrderedItems.map((wordItem) => {
               const isMatched = matchedIds.includes(wordItem.id);
+              const isWrongFlash = wrongWordId === wordItem.id;
+              const wordText = matchLang === 'kn' ? wordItem.knWord : wordItem.hiWord;
+
               return (
                 <button
                   key={wordItem.id}
                   type="button"
                   disabled={isMatched}
-                  onClick={() => handleTapKannadaWord(wordItem)}
+                  onClick={() => handleTapWord(wordItem)}
                   className={`w-full min-h-[76px] rounded-2xl p-4 border flex items-center justify-between gap-3 text-left transition-colors indic-safe ${
                     isMatched
                       ? 'bg-[#E6F4EE] border-[1.5px] border-[#064E3B] text-[#064E3B] dark:bg-[#0F2922] dark:border-[#10B981] dark:text-[#6EE7B7] cursor-default'
+                      : isWrongFlash
+                      ? 'bg-[#FEE2E2] border-2 border-[#EF4444] text-[#991B1B] dark:bg-rose-950/70 dark:text-rose-100 cursor-pointer'
                       : 'bg-white border-[#E2E8F0] text-[#0F172A] hover:border-[#064E3B] dark:bg-[#111827] dark:border-[#334155] dark:text-white cursor-pointer'
                   }`}
                 >
-                  <span className="text-lg font-bold">{wordItem.kannada}</span>
-                  {isMatched && <Check className="w-5 h-5 shrink-0 text-[#064E3B] dark:text-[#6EE7B7]" />}
+                  <span className="text-lg font-bold">{wordText}</span>
+                  {isMatched && (
+                    <Check className="w-5 h-5 shrink-0 text-[#064E3B] dark:text-[#6EE7B7]" />
+                  )}
                 </button>
               );
             })}
@@ -362,15 +676,15 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
         </div>
 
         {/* Bottom Interactive Feedback Banner */}
-        {wrongMatchTarget ? (
+        {wrongExpectedItem ? (
           <div className="rounded-2xl border border-[#EF4444] bg-[#FEE2E2] text-[#991B1B] dark:bg-rose-950/60 dark:border-rose-700 dark:text-rose-100 p-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-semibold leading-[1.6]">
-              {t.activities.wrongBannerPrefix} {wrongMatchTarget.englishLower}.{' '}
-              {t.activities.wrongHintSuffix} {wrongMatchTarget.positionHint}.
+              {t.activities.wrongBannerPrefix} {t.activities.wrongTryAgain}{' '}
+              {wrongExpectedItem.labels[uiLanguage]}.
             </p>
             <button
               type="button"
-              onClick={() => setWrongMatchTarget(null)}
+              onClick={() => setWrongExpectedItem(null)}
               className="min-h-[48px] px-4 py-2 rounded-xl bg-white text-[#991B1B] border border-[#FCA5A5] text-xs font-bold cursor-pointer whitespace-nowrap"
             >
               {t.activities.tryAgainBtn}
@@ -381,19 +695,20 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
             <div className="flex items-center gap-2 text-sm font-bold leading-[1.6]">
               <Star className="w-4 h-4 shrink-0" />
               <span>
-                {t.activities.starBannerPrefix} — {lastMatchedItem.kannada} {t.activities.meansLabel}{' '}
-                {lastMatchedItem.englishLower}.
+                {allMatched ? t.activities.starBannerPrefix : t.activities.goodMatchPrefix} —{' '}
+                {matchLang === 'kn' ? lastMatchedItem.knWord : lastMatchedItem.hiWord}{' '}
+                {t.activities.meansLabel} {lastMatchedItem.labels.en.toLowerCase()}.
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {allMatched && (
                 <button
                   type="button"
-                  onClick={handleResetMatchGame}
+                  onClick={() => handleResetMatchRound(nextRoundIdx)}
                   className="min-h-[48px] px-3.5 py-2 rounded-xl bg-white text-[#064E3B] border border-[#A7F3D0] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{t.activities.playAgainBtn}</span>
+                  <span>{t.activities.nextRoundBtn}</span>
                 </button>
               )}
               <button
@@ -408,8 +723,11 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
           </div>
         ) : selectedPicture ? (
           <div className="rounded-2xl border border-[#A7F3D0] bg-[#E6F4EE] text-[#064E3B] dark:bg-[#114B3B] dark:border-[#6EE7B7]/40 dark:text-[#6EE7B7] p-4 text-sm font-semibold leading-[1.6]">
-            {selectedPicture.english} {t.activities.selectedBannerSuffix}{' '}
-            {selectedPicture.englishLower}.
+            {selectedPicture.labels[uiLanguage]} {t.activities.selectedPromptPrefix}{' '}
+            {matchLang === 'kn'
+              ? t.activities.selectedPromptMidKn
+              : t.activities.selectedPromptMidHi}{' '}
+            {selectedPicture.labels.en.toLowerCase()}.
           </div>
         ) : (
           <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111827] p-4 text-sm font-medium text-[#475569] dark:text-slate-300 leading-[1.6]">
@@ -421,14 +739,14 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
   }
 
   // =========================================================================
-  // GAME B: VISUAL MATH LAB
+  // GAME B: VISUAL MATH LAB (5 Progressive Problems)
   // =========================================================================
-  const mathSolved = selectedMathAnswer === 5;
-  const mathWrong = selectedMathAnswer !== null && selectedMathAnswer !== 5;
+  const nextPuzzleIdx = (puzzleIdx + 1) % MATH_PUZZLES.length;
+  const activeCountLimit = currentPuzzle.totalCount - (currentPuzzle.subtractCount || 0);
 
   return (
     <div className="space-y-5">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => onSelectGame('hub')}
@@ -437,48 +755,90 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
           <ChevronLeft className="w-4 h-4 shrink-0" />
           <span>{t.activities.backToActivities}</span>
         </button>
+
+        {/* Problem Queue Pills */}
+        <div className="flex items-center gap-1.5">
+          {MATH_PUZZLES.map((p, idx) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => handleSelectPuzzle(idx)}
+              className={`min-h-[40px] min-w-[40px] px-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                puzzleIdx === idx
+                  ? 'bg-[#064E3B] text-white border-[#064E3B] dark:bg-[#67E8F9] dark:text-[#0F172A]'
+                  : 'bg-white text-[#475569] border-[#E2E8F0] dark:bg-[#111827] dark:text-slate-300 dark:border-[#334155]'
+              }`}
+            >
+              {idx + 1}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#064E3B] dark:text-[#6EE7B7]">
-          {t.activities.mathEyebrowPrefix} / {classUpper}
+          {t.activities.mathEyebrowPrefix} / {t.home.classes[currentPuzzle.grade].toUpperCase()} ·{' '}
+          {t.activities.mathProblemOf} {puzzleIdx + 1}/{MATH_PUZZLES.length}
         </p>
         <h1 className="mt-1 text-[28px] font-bold text-[#0F172A] dark:text-white leading-tight">
-          {t.activities.mathTitle}
+          {currentPuzzle.title[uiLanguage]}
         </h1>
         <p className="mt-1 text-sm text-[#475569] dark:text-slate-300">
-          {t.activities.mathSubtitle}
+          {currentPuzzle.subtitle[uiLanguage]}
         </p>
       </div>
 
-      {/* Visual Tray: 5 Warm Cream Mango Squares */}
+      {/* Visual Tray */}
       <div className="rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] p-5">
-        <div className="grid grid-cols-5 gap-2.5 sm:gap-4">
-          {[1, 2, 3, 4, 5].map((num) => {
-            const counted = countedMangoes.includes(num);
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          {Array.from({ length: currentPuzzle.totalCount }, (_, i) => i + 1).map((num) => {
+            const isFaded =
+              typeof currentPuzzle.subtractCount === 'number' && num > activeCountLimit;
+            const counted = countedIndices.includes(num);
+            const showPlusGap =
+              typeof currentPuzzle.splitAfter === 'number' && num === currentPuzzle.splitAfter + 1;
+
             return (
-              <button
-                key={num}
-                type="button"
-                onClick={() =>
-                  setCountedMangoes((prev) =>
-                    prev.includes(num) ? prev : [...prev, num]
-                  )
-                }
-                aria-label={`Mango ${num}`}
-                className={`aspect-square rounded-2xl bg-[#FEF3C7] dark:bg-[#292214] border flex flex-col items-center justify-center p-2 cursor-pointer transition-colors ${
-                  counted
-                    ? 'border-2 border-[#064E3B] dark:border-[#6EE7B7]'
-                    : 'border-[#FDE68A] dark:border-[#92400E]/60'
-                }`}
-              >
-                <MangoSvg className="w-9 h-9 sm:w-12 sm:h-12" />
-                {counted && (
-                  <span className="mt-1 text-xs font-extrabold text-[#064E3B] dark:text-[#6EE7B7]">
-                    {num}
+              <React.Fragment key={num}>
+                {showPlusGap && (
+                  <span className="text-xl font-extrabold text-[#064E3B] dark:text-[#6EE7B7] px-1">
+                    +
                   </span>
                 )}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isFaded) {
+                      setCountedIndices((prev) =>
+                        prev.includes(num) ? prev : [...prev, num]
+                      );
+                    }
+                  }}
+                  aria-label={`Item ${num}`}
+                  className={`w-[58px] h-[58px] sm:w-[72px] sm:h-[72px] rounded-2xl border flex flex-col items-center justify-center p-1.5 transition-colors ${
+                    isFaded
+                      ? 'bg-slate-100 border-slate-300 opacity-40 line-through dark:bg-slate-800 dark:border-slate-700 cursor-default'
+                      : counted
+                      ? 'bg-[#FEF3C7] dark:bg-[#292214] border-2 border-[#064E3B] dark:border-[#6EE7B7] cursor-pointer'
+                      : 'bg-[#FEF3C7] dark:bg-[#292214] border-[#FDE68A] dark:border-[#92400E]/60 cursor-pointer'
+                  }`}
+                >
+                  {currentPuzzle.kind === 'mango' && (
+                    <MangoSvg className="w-8 h-8 sm:w-10 sm:h-10" />
+                  )}
+                  {currentPuzzle.kind === 'apple' && (
+                    <AppleSvg className="w-8 h-8 sm:w-10 sm:h-10" />
+                  )}
+                  {currentPuzzle.kind === 'banana' && (
+                    <BananaSvg className="w-8 h-8 sm:w-10 sm:h-10" />
+                  )}
+                  {counted && !isFaded && (
+                    <span className="text-[11px] font-extrabold text-[#064E3B] dark:text-[#6EE7B7] leading-none">
+                      {num}
+                    </span>
+                  )}
+                </button>
+              </React.Fragment>
             );
           })}
         </div>
@@ -489,9 +849,10 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
             {t.activities.chooseAnswerLabel}
           </p>
           <div className="grid grid-cols-4 gap-3">
-            {[3, 4, 5, 6].map((num) => {
-              const isCorrectSelected = mathSolved && num === 5;
-              const isWrongSelected = selectedMathAnswer === num && num !== 5;
+            {currentPuzzle.options.map((num) => {
+              const isCorrectSelected = mathSolved && num === currentPuzzle.answer;
+              const isWrongSelected =
+                selectedMathAnswer === num && num !== currentPuzzle.answer;
               return (
                 <button
                   key={num}
@@ -526,7 +887,7 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
 
           {showVisualHint && (
             <div className="mt-3 rounded-xl border border-[#FDE68A] bg-[#FEF3C7] text-[#92400E] dark:bg-[#292214] dark:border-[#92400E]/60 dark:text-[#FDE68A] p-4 text-sm leading-[1.6]">
-              <strong>{t.activities.hintTitle}</strong> — {t.activities.hintBody}
+              <strong>{t.activities.hintTitle}</strong> — {currentPuzzle.hintBody[uiLanguage]}
             </div>
           )}
         </div>
@@ -544,17 +905,17 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
           <div className="flex items-center gap-2 text-sm font-bold leading-[1.6]">
             <Star className="w-4 h-4 shrink-0" />
             <span>
-              {t.activities.mathSuccessTitle} — {t.activities.mathSuccessBody}
+              {t.activities.mathSuccessTitle} — {currentPuzzle.successBody[uiLanguage]}
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={handleResetMathGame}
+              onClick={() => handleSelectPuzzle(nextPuzzleIdx)}
               className="min-h-[48px] px-3.5 py-2 rounded-xl bg-white text-[#064E3B] border border-[#A7F3D0] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{t.activities.playAgainBtn}</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+              <span>{t.activities.nextProblemBtn}</span>
             </button>
             <button
               type="button"

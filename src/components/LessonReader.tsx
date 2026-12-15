@@ -9,7 +9,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { LessonItem, UiLanguage } from '../types.ts';
+import { GradeLevel, LessonItem, UiLanguage } from '../types.ts';
 import { UiTranslation } from '../i18n/translations.ts';
 import { speakText, stopSpeaking } from '../lib/speech.ts';
 import { downloadOfflineLessonHtml } from '../lib/exportOfflineHtml.ts';
@@ -19,11 +19,13 @@ interface LessonReaderProps {
   t: UiTranslation;
   uiLanguage: UiLanguage;
   lesson: LessonItem;
+  initialStep?: number;
   isSaved: boolean;
   onToggleSave: (lessonId: string) => void;
   onClose: () => void;
   onOpenQr: (lesson: LessonItem) => void;
-  onCompleteQuiz: (lessonId: string) => void;
+  onStepProgress?: (step: number) => void;
+  onCompleteQuiz: (lessonId: string, grade: GradeLevel) => void;
   onBackToLearn: () => void;
 }
 
@@ -33,80 +35,91 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
   t,
   uiLanguage,
   lesson,
+  initialStep = 2,
   isSaved,
   onToggleSave,
   onClose,
   onOpenQr,
+  onStepProgress,
   onCompleteQuiz,
   onBackToLearn,
 }) => {
   const [fontScale, setFontScale] = useState<FontScale>('base');
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [voiceMissingNote, setVoiceMissingNote] = useState(false);
   const [quizIndex, setQuizIndex] = useState(0);
   const [quizFinished, setQuizFinished] = useState(false);
-  const [wrongFeedback, setWrongFeedback] = useState(false);
+  const [wrongOption, setWrongOption] = useState<string | null>(null);
   const [correctBanner, setCorrectBanner] = useState<string | null>(null);
   const [downloadNote, setDownloadNote] = useState<string | null>(null);
 
   useEffect(() => {
-    setQuizIndex(0);
+    const startAtSecondQuestion = initialStep >= 4 && lesson.quiz.length > 1;
+    setQuizIndex(startAtSecondQuestion ? 1 : 0);
     setQuizFinished(false);
-    setWrongFeedback(false);
+    setWrongOption(null);
     setCorrectBanner(null);
     setDownloadNote(null);
+    setVoiceMissingNote(false);
     stopSpeaking();
     setIsSpeaking(false);
     return () => {
       stopSpeaking();
     };
-  }, [lesson.id]);
+  }, [lesson.id, initialStep, lesson.quiz.length]);
 
   const handleToggleSpeech = () => {
     if (isSpeaking) {
       stopSpeaking();
       setIsSpeaking(false);
+      setVoiceMissingNote(false);
       return;
     }
     const textToRead = `${lesson.title}. ${lesson.sectionHeading}. ${lesson.bodyText} ${lesson.summaryText}`;
-    speakText(
+    const result = speakText(
       textToRead,
       lesson.language,
       uiLanguage,
       () => setIsSpeaking(true),
-      () => setIsSpeaking(false)
+      () => {
+        setIsSpeaking(false);
+        setVoiceMissingNote(false);
+      }
     );
+    setVoiceMissingNote(!result.hasMatchingVoice);
   };
 
   const handleDownloadHtml = () => {
     const kb = downloadOfflineLessonHtml(lesson);
-    setDownloadNote(`${lesson.slug}.html (${kb} KB)`);
+    setDownloadNote(`${t.reader.downloadedPrefix} ${lesson.slug}.html (${kb} KB)`);
   };
 
   const currentQuestion = lesson.quiz[quizIndex];
-  const progressPct = quizFinished
-    ? 100
-    : Math.round(((quizIndex + 1) / (lesson.quiz.length + 1)) * 100);
+  const currentStep = quizFinished ? 4 : quizIndex === 0 ? Math.max(2, initialStep) : 3;
+  const progressPct = Math.min(100, Math.round((currentStep / 4) * 100));
 
   const bodySizeClass =
     fontScale === 'base'
       ? 'text-[16px]'
       : fontScale === 'lg'
-      ? 'text-[19px]'
-      : 'text-[22px]';
+      ? 'text-[20px]'
+      : 'text-[24px]';
 
   const handleSelectOption = (option: string) => {
     if (!currentQuestion) return;
     if (option === currentQuestion.correctAnswer) {
-      setWrongFeedback(false);
+      setWrongOption(null);
       setCorrectBanner(currentQuestion.explanation);
       if (quizIndex + 1 < lesson.quiz.length) {
         setQuizIndex((prev) => prev + 1);
+        onStepProgress?.(3);
       } else {
         setQuizFinished(true);
-        onCompleteQuiz(lesson.id);
+        onStepProgress?.(4);
+        onCompleteQuiz(lesson.id, lesson.grade);
       }
     } else {
-      setWrongFeedback(true);
+      setWrongOption(option);
     }
   };
 
@@ -128,7 +141,7 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
 
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
           {lesson.lessonCode} / {t.home.classes[lesson.grade].toUpperCase()} ·{' '}
-          {t.home.subjects[lesson.subject].name.toUpperCase()} ·{' '}
+          {t.home.subjects[lesson.subject].toUpperCase()} ·{' '}
           {t.contentLanguages[lesson.language].toUpperCase()} ·{' '}
           {isSaved ? t.reader.savedCopyTag : t.reader.onlineCopyTag}
         </p>
@@ -158,7 +171,11 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
             {lesson.sectionHeading}
           </h2>
           <p
-            className={`mt-3 leading-[1.6] text-[#334155] dark:text-slate-200 ${bodySizeClass}`}
+            className={`mt-3 leading-[1.6] text-[#334155] dark:text-slate-200 transition-colors ${bodySizeClass} ${
+              isSpeaking
+                ? 'bg-[#E6F4EE]/70 border-l-4 border-[#064E3B] pl-4 py-2 rounded-r-xl dark:bg-[#0F2922]/70 dark:border-[#6EE7B7]'
+                : ''
+            }`}
           >
             {lesson.bodyText}
           </p>
@@ -196,7 +213,7 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
                 <span>{isSpeaking ? t.reader.stop : t.reader.listen}</span>
               </button>
 
-              <div className="flex items-center gap-1.5" role="group" aria-label="Font size">
+              <div className="flex items-center gap-1.5" role="group" aria-label={t.reader.fontSizeAria}>
                 {(
                   [
                     { id: 'base', label: 'A' },
@@ -223,6 +240,12 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
                 })}
               </div>
             </div>
+
+            {isSpeaking && voiceMissingNote && (
+              <div className="rounded-xl border border-[#FDE68A] bg-[#FEF3C7] text-[#92400E] dark:bg-[#292214] dark:text-[#FDE68A] dark:border-[#92400E]/60 p-3 text-xs font-semibold leading-[1.5]">
+                {t.reader.voiceMissingNote}
+              </div>
+            )}
 
             {/* Row 2: Save offline + HTML <30 KB */}
             <div className="flex flex-wrap items-center gap-2">
@@ -264,7 +287,7 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
             </button>
 
             <p className="text-xs text-[#64748B] dark:text-slate-400">
-              {downloadNote ? `Downloaded ${downloadNote}` : t.reader.audioCaption}
+              {downloadNote ? downloadNote : t.reader.audioCaption}
             </p>
           </div>
 
@@ -322,23 +345,30 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
                     </p>
                   </div>
 
-                  {wrongFeedback && (
+                  {wrongOption && (
                     <div className="rounded-xl border border-[#EF4444] bg-[#FEE2E2] text-[#991B1B] dark:bg-rose-950/60 dark:text-rose-200 p-3 text-xs font-semibold">
                       {t.reader.tryAgainPrompt}
                     </div>
                   )}
 
                   <div className="space-y-2">
-                    {currentQuestion.options.map((opt) => (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => handleSelectOption(opt)}
-                        className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-left text-sm font-bold text-[#0F172A] dark:text-white hover:border-[#064E3B] hover:bg-[#E6F4EE] dark:hover:bg-[#114B3B] cursor-pointer transition-colors indic-safe"
-                      >
-                        {opt}
-                      </button>
-                    ))}
+                    {currentQuestion.options.map((opt) => {
+                      const isWrong = wrongOption === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => handleSelectOption(opt)}
+                          className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl border text-left text-sm font-bold cursor-pointer transition-colors indic-safe ${
+                            isWrong
+                              ? 'border-[#EF4444] bg-[#FEE2E2] text-[#991B1B] dark:bg-rose-950/60 dark:text-rose-200'
+                              : 'border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-[#0F172A] dark:text-white hover:border-[#064E3B] hover:bg-[#E6F4EE] dark:hover:bg-[#114B3B]'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )

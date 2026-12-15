@@ -1,4 +1,4 @@
-import { AdminPendingUpload, LessonItem, QaQuestion } from '../types.ts';
+import { ClusterAnalytics, LessonItem, QuestionItem, UploadItem } from '../types.ts';
 
 export const SEEDED_LESSONS: LessonItem[] = [
   // =========================================================================
@@ -123,6 +123,46 @@ export const SEEDED_LESSONS: LessonItem[] = [
       },
     ],
     completionRewardText: '2 में से 2 पूरे हुए। अब आप कक्षा के रंग पहचान सकते हैं।',
+  },
+  {
+    id: 'c1-english-greetings',
+    lessonCode: 'LESSON 04',
+    slug: 'c1-greetings',
+    title: 'Morning greetings',
+    objective: 'Say polite greetings at school.',
+    grade: 'Class 1',
+    subject: 'English',
+    language: 'en',
+    sizeKb: 64,
+    authorName: 'L. Fernandes',
+    isTeacherPick: false,
+    sectionHeading: 'Hello and Good Morning',
+    bodyText:
+      'When we arrive at school, we smile and say "Good morning, Teacher". When a friend helps us, we say "Thank you".',
+    visualType: 'book',
+    visualItems: [
+      { label: 'Good morning', subLabel: 'At school' },
+      { label: 'Please', subLabel: 'Asking nicely' },
+      { label: 'Thank you', subLabel: 'After help' },
+    ],
+    summaryText: 'Kind words make our classroom happy for everyone.',
+    quiz: [
+      {
+        id: 'c1-en-q1',
+        prompt: 'What do you say to your teacher in the morning?',
+        options: ['Good night', 'Good morning', 'Goodbye'],
+        correctAnswer: 'Good morning',
+        explanation: 'Correct! We greet our teacher with "Good morning".',
+      },
+      {
+        id: 'c1-en-q2',
+        prompt: 'What do you say when a friend shares a pencil?',
+        options: ['Thank you', 'Sorry', 'Wait'],
+        correctAnswer: 'Thank you',
+        explanation: 'Correct! Saying "Thank you" shows kindness.',
+      },
+    ],
+    completionRewardText: '2 of 2 complete. You practiced polite classroom greetings.',
   },
 
   // =========================================================================
@@ -276,6 +316,46 @@ export const SEEDED_LESSONS: LessonItem[] = [
     ],
     completionRewardText: '2 of 2 complete. You can recognise flat shapes in your classroom.',
   },
+  {
+    id: 'c2-english-school',
+    lessonCode: 'LESSON 06',
+    slug: 'c2-school-day',
+    title: 'My school bag',
+    objective: 'Name everyday classroom items.',
+    grade: 'Class 2',
+    subject: 'English',
+    language: 'en',
+    sizeKb: 72,
+    authorName: 'L. Fernandes',
+    isTeacherPick: false,
+    sectionHeading: 'Inside Ravi’s bag',
+    bodyText:
+      'Ravi packs his school bag every morning. He keeps one storybook, one notebook, and a blue pencil inside.',
+    visualType: 'book',
+    visualItems: [
+      { label: 'Book', subLabel: 'For reading' },
+      { label: 'Notebook', subLabel: 'For writing' },
+      { label: 'Pencil', subLabel: 'For drawing' },
+    ],
+    summaryText: 'Packing your bag at night helps you get ready for school on time.',
+    quiz: [
+      {
+        id: 'c2-eng-q1',
+        prompt: 'What color is Ravi’s pencil?',
+        options: ['Red', 'Blue', 'Green'],
+        correctAnswer: 'Blue',
+        explanation: 'Correct! Ravi keeps a blue pencil in his bag.',
+      },
+      {
+        id: 'c2-eng-q2',
+        prompt: 'Which item do we use for reading stories?',
+        options: ['Storybook', 'Eraser', 'Ruler'],
+        correctAnswer: 'Storybook',
+        explanation: 'Correct! A storybook is for reading.',
+      },
+    ],
+    completionRewardText: '2 of 2 complete. You named items inside a school bag.',
+  },
 
   // =========================================================================
   // CLASS 3
@@ -399,6 +479,46 @@ export const SEEDED_LESSONS: LessonItem[] = [
       },
     ],
     completionRewardText: '2 में से 2 पूरे हुए। आप पौधे के भाग पहचान सकते हैं।',
+  },
+  {
+    id: 'c3-english-sparrow',
+    lessonCode: 'LESSON 04',
+    slug: 'c3-sparrow',
+    title: 'The little sparrow',
+    objective: 'Read a short story and answer questions.',
+    grade: 'Class 3',
+    subject: 'English',
+    language: 'en',
+    sizeKb: 76,
+    authorName: 'L. Fernandes',
+    isTeacherPick: false,
+    sectionHeading: 'A nest in the neem tree',
+    bodyText:
+      'A tiny brown sparrow built her nest on a quiet neem branch near the school courtyard. She brought dry grass and soft twigs every morning.',
+    visualType: 'book',
+    visualItems: [
+      { label: 'Sparrow', subLabel: 'Small bird' },
+      { label: 'Neem tree', subLabel: 'Courtyard' },
+      { label: 'Nest', subLabel: 'Grass & twigs' },
+    ],
+    summaryText: 'Birds work patiently to build safe homes for their chicks.',
+    quiz: [
+      {
+        id: 'c3-eng-q1',
+        prompt: 'Where did the sparrow build her nest?',
+        options: ['On a neem branch', 'Inside a bus', 'Under water'],
+        correctAnswer: 'On a neem branch',
+        explanation: 'Correct! She built her nest on a quiet neem branch.',
+      },
+      {
+        id: 'c3-eng-q2',
+        prompt: 'What did she use to build the nest?',
+        options: ['Dry grass and twigs', 'Stones', 'Paper'],
+        correctAnswer: 'Dry grass and twigs',
+        explanation: 'Correct! Sparrows weave dry grass and soft twigs.',
+      },
+    ],
+    completionRewardText: '2 of 2 complete. You read the story carefully.',
   },
 
   // =========================================================================
@@ -524,6 +644,46 @@ export const SEEDED_LESSONS: LessonItem[] = [
     ],
     completionRewardText: '2 में से 2 पूरे हुए। आप पानी बचाने के सही तरीके जानते हैं।',
   },
+  {
+    id: 'c4-english-market',
+    lessonCode: 'LESSON 04',
+    slug: 'c4-market',
+    title: 'Our village market',
+    objective: 'Use action words in simple sentences.',
+    grade: 'Class 4',
+    subject: 'English',
+    language: 'en',
+    sizeKb: 78,
+    authorName: 'P. Nair',
+    isTeacherPick: false,
+    sectionHeading: 'Sunday morning at the haat',
+    bodyText:
+      'Farmers carry fresh vegetables in woven baskets. Children help weigh tomatoes and count coins carefully.',
+    visualType: 'book',
+    visualItems: [
+      { label: 'Carry', subLabel: 'Action word' },
+      { label: 'Weigh', subLabel: 'Action word' },
+      { label: 'Count', subLabel: 'Action word' },
+    ],
+    summaryText: 'Words like carry, weigh, and count describe actions we do.',
+    quiz: [
+      {
+        id: 'c4-eng-q1',
+        prompt: 'Which word is an action word (verb)?',
+        options: ['Carry', 'Basket', 'Tomato'],
+        correctAnswer: 'Carry',
+        explanation: 'Correct! "Carry" tells us what the farmers do.',
+      },
+      {
+        id: 'c4-eng-q2',
+        prompt: 'How do farmers bring vegetables to the market?',
+        options: ['In woven baskets', 'In bottles', 'In envelopes'],
+        correctAnswer: 'In woven baskets',
+        explanation: 'Correct! They carry fresh vegetables in woven baskets.',
+      },
+    ],
+    completionRewardText: '2 of 2 complete. You identified action words in context.',
+  },
 
   // =========================================================================
   // CLASS 5
@@ -648,11 +808,51 @@ export const SEEDED_LESSONS: LessonItem[] = [
     ],
     completionRewardText: '2 में से 2 पूरे हुए। अब आप समान हर वाले भिन्न जोड़ सकते हैं।',
   },
+  {
+    id: 'c5-english-letter',
+    lessonCode: 'LESSON 04',
+    slug: 'c5-letter',
+    title: 'Letter to a friend',
+    objective: 'Write a short friendly message.',
+    grade: 'Class 5',
+    subject: 'English',
+    language: 'en',
+    sizeKb: 84,
+    authorName: 'P. Nair',
+    isTeacherPick: false,
+    sectionHeading: 'Four parts of a friendly letter',
+    bodyText:
+      'Every friendly letter starts with a greeting like "Dear Ananya". Then comes your news, a warm closing, and your name.',
+    visualType: 'book',
+    visualItems: [
+      { label: 'Greeting', subLabel: 'Dear friend' },
+      { label: 'Message', subLabel: 'Share news' },
+      { label: 'Closing', subLabel: 'Your friend' },
+    ],
+    summaryText: 'Keep your message clear and polite when writing to friends or family.',
+    quiz: [
+      {
+        id: 'c5-eng-q1',
+        prompt: 'How do you begin a friendly letter?',
+        options: ['Dear Ananya,', 'The End', 'Page 2'],
+        correctAnswer: 'Dear Ananya,',
+        explanation: 'Correct! A friendly letter begins with a greeting.',
+      },
+      {
+        id: 'c5-eng-q2',
+        prompt: 'What goes at the very end of the letter?',
+        options: ['Your name', 'The date only', 'A quiz'],
+        correctAnswer: 'Your name',
+        explanation: 'Correct! Sign your name after the closing line.',
+      },
+    ],
+    completionRewardText: '2 of 2 complete. You learned the parts of a friendly letter.',
+  },
 ];
 
 export const SEEDED_SAVED_IDS: string[] = ['c2-mangoes', 'c3-plants-kn', 'c4-save-water-hi'];
 
-export const SEEDED_QA: QaQuestion[] = [
+export const SEEDED_QA: QuestionItem[] = [
   {
     id: 'qa-1',
     question: 'Why do leaves look green?',
@@ -681,7 +881,7 @@ export const SEEDED_QA: QaQuestion[] = [
   },
 ];
 
-export const SEEDED_ADMIN_PENDING: AdminPendingUpload[] = [
+export const SEEDED_UPLOADS: UploadItem[] = [
   {
     id: 'pending-c3-plants-kn',
     title: 'ನಮ್ಮ ಸುತ್ತಲಿನ ಸಸ್ಯಗಳು',
@@ -689,7 +889,13 @@ export const SEEDED_ADMIN_PENDING: AdminPendingUpload[] = [
     subject: 'EVS',
     language: 'kn',
     authorName: 'S. Gowda',
+    fileName: 'namma-suttalina-sasyagalu.html',
     sizeKb: 74,
+    activityType: 'reading',
+    prompt: 'ಸಸ್ಯದ ಯಾವ ಭಾಗ ಮಣ್ಣಿನ ಒಳಗೆ ಇರುತ್ತದೆ?',
+    lessonText: 'ಶಾಲೆಯ ಹತ್ತಿರದ ಒಂದು ಗಿಡವನ್ನು ನೋಡಿ. ಅದಕ್ಕೆ ಬೇರು, ಕಾಂಡ, ಎಲೆಗಳು ಮತ್ತು ಹೂವುಗಳು ಇರುತ್ತವೆ.',
+    correctAnswer: 'ಬೇರು',
+    status: 'pending_review',
     isTeacherPick: false,
     queuedAction: null,
     lessonData: SEEDED_LESSONS.find((l) => l.id === 'c3-plants-kn')!,
@@ -701,7 +907,13 @@ export const SEEDED_ADMIN_PENDING: AdminPendingUpload[] = [
     subject: 'EVS',
     language: 'hi',
     authorName: 'R. Verma',
+    fileName: 'paani-bachayein.html',
     sizeKb: 82,
+    activityType: 'reading',
+    prompt: 'पानी बचाने का सबसे अच्छा तरीका क्या है?',
+    lessonText: 'उपयोग के बाद नल बंद करें और बारिश का पानी इकट्ठा करें।',
+    correctAnswer: 'काम के बाद नल बंद करना',
+    status: 'pending_review',
     isTeacherPick: false,
     queuedAction: null,
     lessonData: SEEDED_LESSONS.find((l) => l.id === 'c4-save-water-hi')!,
@@ -713,9 +925,34 @@ export const SEEDED_ADMIN_PENDING: AdminPendingUpload[] = [
     subject: 'Mathematics',
     language: 'en',
     authorName: 'A. Rao',
+    fileName: 'count-with-mangoes.html',
     sizeKb: 68,
+    activityType: 'counting',
+    prompt: 'How many mangoes?',
+    lessonText: 'Asha has mangoes in a basket. Touch each mango once as you say its number.',
+    correctAnswer: '3',
+    status: 'pending_review',
     isTeacherPick: true,
     queuedAction: null,
     lessonData: SEEDED_LESSONS.find((l) => l.id === 'c2-mangoes')!,
   },
 ];
+
+// Baseline cluster analytics matching exact KPIs (482 learners, 74% completion, 12 schools)
+// and bar percentages (Classes 1-5: 62%, 81%, 76%, 71%, 80%; Languages: EN 24%, KN 54%, HI 22%)
+export const SEEDED_ANALYTICS: ClusterAnalytics = {
+  activeLearners: 482,
+  schoolsSynced: 12,
+  classStats: {
+    'Class 1': { started: 100, completed: 62 },
+    'Class 2': { started: 100, completed: 81 },
+    'Class 3': { started: 100, completed: 76 },
+    'Class 4': { started: 100, completed: 71 },
+    'Class 5': { started: 100, completed: 80 },
+  },
+  languageOpens: {
+    en: 24,
+    kn: 54,
+    hi: 22,
+  },
+};

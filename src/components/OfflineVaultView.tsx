@@ -64,7 +64,7 @@ export const OfflineVaultView: React.FC<OfflineVaultViewProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => onOpenLesson(lesson)}
@@ -78,10 +78,10 @@ export const OfflineVaultView: React.FC<OfflineVaultViewProps> = ({
                   type="button"
                   onClick={() => onRemoveSaved(lesson.id)}
                   aria-label={`${t.vault.removeSaved} ${lesson.title}`}
-                  title={t.vault.removeSaved}
-                  className="min-h-[48px] min-w-[48px] rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-[#64748B] hover:text-[#991B1B] hover:bg-[#FEE2E2] flex items-center justify-center cursor-pointer"
+                  className="min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-[#64748B] dark:text-slate-300 hover:text-[#991B1B] hover:bg-[#FEE2E2] hover:border-[#FECACA] inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap indic-safe"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4 shrink-0" />
+                  <span>{t.vault.removeSaved}</span>
                 </button>
               </div>
             </div>

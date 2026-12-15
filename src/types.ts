@@ -2,7 +2,7 @@ export type UiLanguage = 'en' | 'kn' | 'hi';
 export type ContentLanguage = 'en' | 'kn' | 'hi';
 export type GradeLevel = 'Class 1' | 'Class 2' | 'Class 3' | 'Class 4' | 'Class 5';
 export type SubjectType = 'Mathematics' | 'EVS' | 'English' | 'Kannada' | 'Hindi';
-export type UserRole = 'student' | 'teacher' | 'school_admin' | 'education_officer';
+export type UserRole = 'student' | 'teacher' | 'admin' | 'officer';
 export type ThemeMode = 'light' | 'dark';
 export type StudentTab = 'learn' | 'activities' | 'vault' | 'qa';
 export type ActiveActivityGame = 'hub' | 'tap_match' | 'math_lab';
@@ -50,7 +50,7 @@ export interface LessonItem {
 
 export type QaStatus = 'answered' | 'waiting' | 'queued';
 
-export interface QaQuestion {
+export interface QuestionItem {
   id: string;
   question: string;
   grade: GradeLevel;
@@ -60,34 +60,50 @@ export interface QaQuestion {
   createdAt: string;
 }
 
-export interface AdminPendingUpload {
+export type UploadStatus = 'queued_offline' | 'pending_review' | 'approved' | 'rejected';
+
+export interface UploadItem {
   id: string;
   title: string;
   grade: GradeLevel;
   subject: SubjectType;
   language: ContentLanguage;
   authorName: string;
+  fileName: string;
   sizeKb: number;
+  activityType: 'counting' | 'match' | 'reading';
+  prompt: string;
+  lessonText: string;
+  correctAnswer: string;
+  status: UploadStatus;
   isTeacherPick: boolean;
   queuedAction: 'approve' | 'reject' | null;
   lessonData: LessonItem;
 }
 
+export interface ClusterAnalytics {
+  activeLearners: number;
+  schoolsSynced: number;
+  classStats: Record<GradeLevel, { started: number; completed: number }>;
+  languageOpens: Record<ContentLanguage, number>;
+}
+
 export interface VidyaSetuState {
-  uiLanguage: UiLanguage;
-  themeMode: ThemeMode;
+  language: UiLanguage;
+  theme: ThemeMode;
   isOffline: boolean;
   activeRole: UserRole;
-  studentTab: StudentTab;
+  activeStudentTab: StudentTab;
   selectedClass: GradeLevel;
   stars: number;
   streakDays: number;
   continueStep: number;
   continueLessonId: string;
   lessons: LessonItem[];
-  savedLessonIds: string[];
+  savedOfflineIds: string[];
   completedLessonIds: string[];
-  qaQuestions: QaQuestion[];
-  pendingUploads: AdminPendingUpload[];
-  completedGames: string[];
+  questions: QuestionItem[];
+  uploads: UploadItem[];
+  analytics: ClusterAnalytics;
+  toastMessage: string | null;
 }

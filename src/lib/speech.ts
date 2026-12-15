@@ -1,9 +1,5 @@
 import { ContentLanguage, UiLanguage } from '../types.ts';
 
-export interface SpeechControllerState {
-  speakingKey: string | null;
-}
-
 const BCP47_MAP: Record<UiLanguage, string> = {
   en: 'en-IN',
   kn: 'kn-IN',
@@ -12,7 +8,10 @@ const BCP47_MAP: Record<UiLanguage, string> = {
 
 let activeFallbackTimer: number | null = null;
 
-export function resolveSpeechLocale(lang: ContentLanguage | UiLanguage, fallbackUiLang: UiLanguage = 'en'): string {
+export function resolveSpeechLocale(
+  lang: ContentLanguage | UiLanguage,
+  fallbackUiLang: UiLanguage = 'en'
+): string {
   return BCP47_MAP[lang] || BCP47_MAP[fallbackUiLang] || 'en-IN';
 }
 
@@ -30,10 +29,14 @@ export function stopSpeaking(): void {
   }
 }
 
+export interface SpeakResult {
+  hasMatchingVoice: boolean;
+  locale: string;
+}
+
 /**
  * Speaks text using Web Speech API (kn-IN / hi-IN / en-IN when available)
- * with a deterministic visual-highlight fallback timer so headless or voice-less
- * Android devices still get crisp visual audio-highlight feedback.
+ * and reports whether a matching regional voice pack is present on the device.
  */
 export function speakText(
   text: string,
@@ -41,34 +44,36 @@ export function speakText(
   fallbackUiLang: UiLanguage,
   onStart?: () => void,
   onEnd?: () => void
-): void {
+): SpeakResult {
   stopSpeaking();
-
-  const clean = text.trim();
-  if (!clean) {
-    onEnd?.();
-    return;
-  }
 
   const locale = resolveSpeechLocale(lang, fallbackUiLang);
   const langPrefix = locale.split('-')[0].toLowerCase();
-  const estimatedMs = Math.min(Math.max(clean.length * 65, 1600), 9000);
+  const clean = text.trim();
 
+  if (!clean) {
+    onEnd?.();
+    return { hasMatchingVoice: false, locale };
+  }
+
+  const estimatedMs = Math.min(Math.max(clean.length * 65, 1800), 9000);
   onStart?.();
 
+  let hasMatchingVoice = false;
   let usedNativeEnd = false;
 
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       const synth = window.speechSynthesis;
-      const utterance = new SpeechSynthesisUtterance(clean);
-      utterance.lang = locale;
-      utterance.rate = 0.92; // Slightly slower & clearer for primary school children
-
       const voices = synth.getVoices();
       const exactVoice = voices.find((v) => v.lang.toLowerCase() === locale.toLowerCase());
       const prefixVoice = voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix));
       const chosenVoice = exactVoice || prefixVoice;
+      hasMatchingVoice = Boolean(chosenVoice);
+
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.lang = locale;
+      utterance.rate = 0.92;
       if (chosenVoice) {
         utterance.voice = chosenVoice;
       }
@@ -85,16 +90,15 @@ export function speakText(
       };
 
       utterance.onerror = () => {
-        // Let visual highlight fallback finish gracefully rather than failing abruptly
+        // Fallback timer handles visual highlight completion gracefully
       };
 
       synth.speak(utterance);
     } catch {
-      // Fallback visual highlight timer still handles completion gracefully
+      // Fallback visual highlight timer handles completion gracefully
     }
   }
 
-  // Graceful fallback timer if speechSynthesis doesn't fire onend (e.g. missing regional voice pack)
   activeFallbackTimer = window.setTimeout(() => {
     if (!usedNativeEnd) {
       usedNativeEnd = true;
@@ -102,4 +106,6 @@ export function speakText(
       onEnd?.();
     }
   }, estimatedMs);
+
+  return { hasMatchingVoice, locale };
 }
