@@ -1,0 +1,17 @@
+{
+  "name": "VidyaSetu — Learn, play, grow",
+  "short_name": "VidyaSetu",
+  "description": "Offline-first learning in English, Kannada and Hindi for Classes 1–5.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5faf7",
+  "theme_color": "#f5fbf8",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
