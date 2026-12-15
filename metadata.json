@@ -1,0 +1,6 @@
+{
+  "name": "VidyaSetu – Digital Library & Knowledge Community",
+  "description": "Low-bandwidth, multilingual digital library and Q&A knowledge-sharing platform for government school students, teachers, and education officers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
