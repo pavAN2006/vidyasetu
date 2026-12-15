@@ -1,15 +1,71 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award, BookOpen, Calculator, ChevronRight, Download, Heart, Languages, MessageSquare,
-  Leaf, Moon, Play, Printer, QrCode, Search, ShieldCheck, Star, Sun,
+  Leaf, Moon, Play, Printer, QrCode, Search, ShieldCheck, Sparkles, Star, Sun,
   Upload, UserCheck, Volume2, WifiOff, X,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { resetVidyaSetuState, useVidyaSetu } from './store/VidyaSetuContext.tsx';
 import type { AppLanguage as Lang, AppRole as Role, AppSubject as Subject, ActivityType, Lesson, PendingUpload, VidyaSetuState } from './store/VidyaSetuContext.tsx';
+import { LibraryView, SavedLibraryBookmarks } from './components/LibraryView.tsx';
+import type { LibraryBookmark } from './data/libraryCatalog.ts';
+import type { BookQuizQuestion, LessonDraft } from './services/geminiService.ts';
+import {
+  addGeminiKeyChangeListener,
+  checkGeminiAvailability,
+  draftLesson,
+  explainSimply,
+  generateClusterBrief,
+  generateQuiz,
+  getGeminiAvailability,
+  getQuestionHint,
+  localizedGeminiError,
+  reviewUpload,
+  setSessionGeminiKey,
+  translateLessonDraft,
+  type UploadReview,
+} from './services/geminiService.ts';
 
 const grades = [1, 2, 3, 4, 5];
 const subjects: Subject[] = ['Mathematics', 'EVS', 'English', 'Kannada', 'Hindi'];
+const aiCopy = {
+  en: {
+    setup: 'AI Setup', setupTitle: 'Gemini AI Setup', keyLabel: 'Gemini API key', save: 'Save for this session',
+    remove: 'Remove session key', keyReady: 'Gemini key is configured.', keyMissing: 'Add a Gemini API key to enable AI tools.',
+    keyWarning: 'For mobile and demo testing only. Browser keys can be inspected; keep API keys on a server before public production launch.',
+    keySaved: 'Key saved for this browser session.', keyRemoved: 'Session key removed.',
+    explain: 'Explain Simply', makeQuiz: 'Generate 2-Question Quiz', aiHint: 'Get AI Hint',
+    pendingTeacher: 'AI Helper · Pending teacher verification', aiOffline: 'Switch to Synced + add Gemini API key',
+    humanReview: 'AI suggestion · Human review required',
+    draft: 'Draft Lesson with AI', translate: 'Translate', review: 'AI Review', cluster: 'Generate Cluster Brief',
+    readingFit: 'Reading-level fit', childSafety: 'Child-safety status', improvement: 'Improvement tip',
+    recommendations: 'AI recommendations', aiBusy: 'Preparing…', starEarned: 'Great work! You earned a star.',
+  },
+  kn: {
+    setup: 'AI ಸೆಟಪ್', setupTitle: 'Gemini AI ಸೆಟಪ್', keyLabel: 'Gemini API ಕೀ', save: 'ಈ ಸೆಷನ್‌ಗೆ ಉಳಿಸಿ',
+    remove: 'ಸೆಷನ್ ಕೀ ತೆಗೆದುಹಾಕಿ', keyReady: 'Gemini ಕೀ ಸಿದ್ಧವಾಗಿದೆ.', keyMissing: 'AI ಸೌಲಭ್ಯಗಳಿಗೆ Gemini API ಕೀ ಸೇರಿಸಿ.',
+    keyWarning: 'ಮೊಬೈಲ್ ಮತ್ತು ಡೆಮೊ ಪರೀಕ್ಷೆಗೆ ಮಾತ್ರ. ಬ್ರೌಸರ್ ಕೀಗಳನ್ನು ನೋಡಬಹುದು; ಸಾರ್ವಜನಿಕ ಬಳಕೆಗೆ ಮುನ್ನ ಸರ್ವರ್‌ನಲ್ಲಿ ಇರಿಸಿ.',
+    keySaved: 'ಈ ಬ್ರೌಸರ್ ಸೆಷನ್‌ಗೆ ಕೀ ಉಳಿಸಲಾಗಿದೆ.', keyRemoved: 'ಸೆಷನ್ ಕೀ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.',
+    explain: 'ಸರಳವಾಗಿ ವಿವರಿಸಿ', makeQuiz: '2 ಪ್ರಶ್ನೆಗಳ ಕ್ವಿಜ್ ರಚಿಸಿ', aiHint: 'AI ಸುಳಿವು ಪಡೆಯಿರಿ',
+    pendingTeacher: 'AI ಸಹಾಯಕ · ಶಿಕ್ಷಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ', aiOffline: 'ಸಿಂಕ್ ಮಾಡಿ + Gemini API ಕೀ ಸೇರಿಸಿ',
+    humanReview: 'AI ಸಲಹೆ · ಮಾನವ ಪರಿಶೀಲನೆ ಅಗತ್ಯ',
+    draft: 'AI ಪಾಠದ ಕರಡು', translate: 'ಅನುವಾದಿಸಿ', review: 'AI ಪರಿಶೀಲನೆ', cluster: 'ಕ್ಲಸ್ಟರ್ ವರದಿ ರಚಿಸಿ',
+    readingFit: 'ಓದುವ ಹಂತ', childSafety: 'ಮಕ್ಕಳ ಸುರಕ್ಷತೆ', improvement: 'ಸುಧಾರಣೆ ಸಲಹೆ',
+    recommendations: 'AI ಸಲಹೆಗಳು', aiBusy: 'ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…', starEarned: 'ಚೆನ್ನಾಗಿದೆ! ಒಂದು ನಕ್ಷತ್ರ ಗಳಿಸಿದ್ದೀರಿ.',
+  },
+  hi: {
+    setup: 'AI सेटअप', setupTitle: 'Gemini AI सेटअप', keyLabel: 'Gemini API कुंजी', save: 'इस सत्र के लिए सहेजें',
+    remove: 'सत्र कुंजी हटाएँ', keyReady: 'Gemini कुंजी कॉन्फ़िगर है.', keyMissing: 'AI सुविधाओं के लिए Gemini API कुंजी जोड़ें.',
+    keyWarning: 'केवल मोबाइल और डेमो परीक्षण के लिए। ब्राउज़र कुंजी दिखाई दे सकती है; सार्वजनिक लॉन्च से पहले सर्वर पर रखें।',
+    keySaved: 'कुंजी इस ब्राउज़र सत्र के लिए सहेजी गई।', keyRemoved: 'सत्र कुंजी हटा दी गई।',
+    explain: 'सरल भाषा में समझें', makeQuiz: '2 प्रश्नों की क्विज़ बनाएँ', aiHint: 'AI संकेत पाएँ',
+    pendingTeacher: 'AI सहायक · शिक्षक की जाँच बाकी', aiOffline: 'सिंक करें + Gemini API कुंजी जोड़ें',
+    humanReview: 'AI सुझाव · मानवीय जाँच आवश्यक',
+    draft: 'AI से पाठ का मसौदा', translate: 'अनुवाद करें', review: 'AI समीक्षा', cluster: 'क्लस्टर रिपोर्ट बनाएँ',
+    readingFit: 'पठन स्तर', childSafety: 'बाल-सुरक्षा स्थिति', improvement: 'सुधार का सुझाव',
+    recommendations: 'AI सुझाव', aiBusy: 'तैयार हो रहा है…', starEarned: 'बहुत बढ़िया! आपने एक सितारा कमाया।',
+  },
+} as const;
 
 function gradeLabel(lang: Lang, grade: number) {
   const numeral = lang === 'kn' ? ['೦', '೧', '೨', '೩', '೪', '೫'][grade] : String(grade);
@@ -592,13 +648,19 @@ function QrModal({ lesson, lang, onClose }: { lesson: Lesson; lang: Lang; onClos
   </Modal>;
 }
 
-function AdminPanel({ role, lang, t, lessons, pending, isOffline, scores, lessonViews, languageViews, activityCompletions, approve, reject, togglePick, verifiedTeachers, toggleVerifiedTeacher }: {
+function AdminPanel({ role, lang, t, lessons, pending, isOffline, aiConfigured, scores, lessonViews, languageViews, activityCompletions, approve, reject, togglePick, verifiedTeachers, toggleVerifiedTeacher }: {
   role: Role; lang: Lang; t: (typeof copy)[Lang]; lessons: Lesson[]; pending: PendingUpload[];
-  isOffline: boolean;
+  isOffline: boolean; aiConfigured: boolean;
   scores: Record<number, number>; lessonViews: Record<number, number>; languageViews: Record<Lang, number>; activityCompletions: Record<number, number>;
   approve: (id: number) => void; reject: (id: number) => void;
   togglePick: (id: number) => void; verifiedTeachers: string[]; toggleVerifiedTeacher: (name: string) => void;
 }) {
+  const [aiReviews, setAiReviews] = useState<Record<number, UploadReview>>({});
+  const [reviewingId, setReviewingId] = useState<number | null>(null);
+  const [clusterBrief, setClusterBrief] = useState<string[]>([]);
+  const [clusterLoading, setClusterLoading] = useState(false);
+  const [aiMessage, setAiMessage] = useState('');
+  const canUseAi = aiConfigured || isOffline;
   const approvedLessons = lessons.filter(lesson => lesson.status === 'approved');
   const completedLessons = Object.keys(scores).filter(id => scores[Number(id)] > 0).length;
   const activityCount = Object.values(activityCompletions).reduce((sum, value) => sum + value, 0);
@@ -614,6 +676,36 @@ function AdminPanel({ role, lang, t, lessons, pending, isOffline, scores, lesson
   const uploadStatusLabel = (status: PendingUpload['status']) => status === 'queued_offline' ? t.queuedOffline
     : status === 'approval_queued' ? t.queueApproval
       : status === 'rejection_queued' ? t.queueRejection : t.pending;
+  async function runReview(upload: PendingUpload) {
+    setReviewingId(upload.id);
+    setAiMessage('');
+    try {
+      const result = await reviewUpload(upload.title, upload.content, upload.grade, lang, isOffline);
+      setAiReviews(prev => ({ ...prev, [upload.id]: result.value }));
+    } catch (error) {
+      setAiMessage(localizedGeminiError(error, lang));
+    } finally {
+      setReviewingId(null);
+    }
+  }
+  async function runClusterBrief() {
+    setClusterLoading(true);
+    setAiMessage('');
+    try {
+      const metrics = JSON.stringify({
+        completionByClass: gradeStats,
+        completionPercent,
+        languageUse: languageStats.map(([code, label]) => ({ language: label, views: languageViews[code] || 0 })),
+        approvedResources: approvedLessons.length,
+        activitiesCompleted: activityCount,
+      });
+      setClusterBrief((await generateClusterBrief(metrics, lang, isOffline)).value.slice(0, 3));
+    } catch (error) {
+      setAiMessage(localizedGeminiError(error, lang));
+    } finally {
+      setClusterLoading(false);
+    }
+  }
   return <section className="admin-page">
     <div className="section-heading"><div><span>{role === 'education_officer' ? t.districtOverview : t.schoolAdminConsole}</span><h2>{role === 'education_officer' ? t.districtProgress : t.reviewAnalytics}</h2></div></div>
     <div className="kpi-grid">
@@ -623,9 +715,20 @@ function AdminPanel({ role, lang, t, lessons, pending, isOffline, scores, lesson
     </div>
     {role === 'school_admin' && <>
       <h3>{t.pendingUploads}</h3>
+      {(isOffline || !aiConfigured) && <p className="ai-inline-status">{aiCopy[lang].aiOffline}</p>}
       {pending.length === 0 ? <div className="empty-state"><ShieldCheck size={34}/><p>{t.noPendingUploads}</p></div> : <div className="pending-list">
-        {pending.map(u => <div className="pending-row" key={u.id}><div><strong>{u.title}</strong><small>{gradeLabel(lang, u.grade)} • {subjectLabel(lang, u.subject)} • {u.language === 'en' ? 'English' : u.language === 'kn' ? 'ಕನ್ನಡ' : u.language === 'hi' ? 'हिन्दी' : 'Bilingual'} • {u.sizeKb} KB • {uploadStatusLabel(u.status)}</small></div><div><button className="approve-btn" onClick={() => approve(u.id)}>{isOffline ? t.queueApproval : t.approve}</button><button className="reject-btn" onClick={() => reject(u.id)}>{isOffline ? t.queueRejection : t.reject}</button></div></div>)}
+        {pending.map(u => <div className="review-queue-entry" key={u.id}>
+          <div className="pending-row"><div><strong>{u.title}</strong><small>{gradeLabel(lang, u.grade)} • {subjectLabel(lang, u.subject)} • {u.language === 'en' ? 'English' : u.language === 'kn' ? 'ಕನ್ನಡ' : u.language === 'hi' ? 'हिन्दी' : 'Bilingual'} • {u.sizeKb} KB • {uploadStatusLabel(u.status)}</small></div>
+            <div className="review-actions">
+              <button className="secondary-btn" disabled={!canUseAi || reviewingId !== null} onClick={() => runReview(u)}><Sparkles size={15}/>{reviewingId === u.id ? aiCopy[lang].aiBusy : aiCopy[lang].review}</button>
+              <button className="approve-btn" onClick={() => approve(u.id)}>{isOffline ? t.queueApproval : t.approve}</button>
+              <button className="reject-btn" onClick={() => reject(u.id)}>{isOffline ? t.queueRejection : t.reject}</button>
+            </div>
+          </div>
+          {aiReviews[u.id] && <div className="ai-review-result"><p><strong>{aiCopy[lang].readingFit}:</strong> {aiReviews[u.id].readingLevelFit}</p><p><strong>{aiCopy[lang].childSafety}:</strong> {aiReviews[u.id].childSafety}</p><p><strong>{aiCopy[lang].improvement}:</strong> {aiReviews[u.id].improvementTip}</p><small>{aiCopy[lang].humanReview}</small></div>}
+        </div>)}
       </div>}
+      {aiMessage && <p className="library-message" role="alert">{aiMessage}</p>}
       <h3>{t.featuredPicks}</h3>
       <div className="pending-list">{lessons.filter(l => l.status === 'approved').filter((lesson, index) => index < 6 || lesson.teacherCreated).map(lesson =>
         <div className="pending-row" key={lesson.id}>
@@ -651,6 +754,11 @@ function AdminPanel({ role, lang, t, lessons, pending, isOffline, scores, lesson
         return <div className="horizontal-bar-row" key={code}><span>{label}</span><div><i style={{ width: `${percent}%` }}/></div><strong>{percent}%</strong></div>;
       })}</div></article>
     </div>
+    {role === 'education_officer' && <section className="cluster-brief">
+      {(isOffline || !aiConfigured) && <p className="ai-inline-status">{aiCopy[lang].aiOffline}</p>}
+      <button className="secondary-btn" disabled={!canUseAi || clusterLoading} onClick={runClusterBrief}><Sparkles size={16}/>{clusterLoading ? aiCopy[lang].aiBusy : aiCopy[lang].cluster}</button>
+      {clusterBrief.length > 0 && <div className="ai-review-result"><strong>{aiCopy[lang].recommendations}</strong><ol>{clusterBrief.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ol><small>{aiCopy[lang].humanReview}</small></div>}
+    </section>}
   </section>;
 }
 
@@ -666,7 +774,7 @@ export default function App() {
   const { state: store, setState: setStore } = useVidyaSetu();
   const [adminTab, setAdminTab] = useState(false);
   const tab = adminTab ? 'admin' : store.activeStudentTab;
-  const setTab = (next: 'learn' | 'activities' | 'vault' | 'qa' | 'admin') => {
+  const setTab = (next: 'learn' | 'library' | 'activities' | 'vault' | 'qa' | 'admin') => {
     setAdminTab(next === 'admin');
     if (next !== 'admin') {
       setStore(prev => ({ ...prev, activeStudentTab: next }));
@@ -682,6 +790,12 @@ export default function App() {
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [readerPage, setReaderPage] = useState(0);
   const [fontScale, setFontScale] = useState(1);
+  const [readerExplanation, setReaderExplanation] = useState('');
+  const [readerAiQuiz, setReaderAiQuiz] = useState<BookQuizQuestion[]>([]);
+  const [readerQuizAnswers, setReaderQuizAnswers] = useState<number[]>([]);
+  const [readerQuizRewarded, setReaderQuizRewarded] = useState(false);
+  const [readerAiBusy, setReaderAiBusy] = useState(false);
+  const [readerAiError, setReaderAiError] = useState('');
   const [quizOpen, setQuizOpen] = useState(false);
   const [quizAnswers, setQuizAnswers] = useState<number[]>([]);
   const [quizSubmitted, setQuizSubmitted] = useState(false);
@@ -691,6 +805,10 @@ export default function App() {
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
   const [uploadData, setUploadData] = useState({ title: '', grade: 1, subject: 'EVS' as Subject, language: 'en' as Lang | 'bilingual', type: 'Story' as ActivityType, prompt: '', content: '', correctAnswer: '' });
   const [toast, setToast] = useState('');
+  const [aiSetupOpen, setAiSetupOpen] = useState(false);
+  const [apiKeyInput, setApiKeyInput] = useState('');
+  const [aiConfigured, setAiConfigured] = useState(() => getGeminiAvailability().configured);
+  const [aiTask, setAiTask] = useState('');
   const [questionDraft, setQuestionDraft] = useState('');
   const [expandedQuestionId, setExpandedQuestionId] = useState<number | null>(null);
   const [replyDrafts, setReplyDrafts] = useState<Record<number, string>>({});
@@ -708,6 +826,8 @@ export default function App() {
   const speechTimer = useRef<number | null>(null);
 
   const t = copy[store.language];
+  const aiLabels = aiCopy[store.language];
+  const aiDisabled = !aiConfigured && !store.isOffline;
   const allLessons = useMemo(() => [...store.lessons.map(l => ({ ...l, teacherPick: Boolean(l.teacherPick || store.teacherPicks.includes(l.id)) })), ...store.uploads.map(u => ({
     id: u.id, title: { en: u.title, kn: u.title, hi: u.title },
     description: { en: u.content.slice(0, 100), kn: u.content.slice(0, 100), hi: u.content.slice(0, 100) },
@@ -734,6 +854,21 @@ export default function App() {
     document.documentElement.classList.toggle('dark', store.theme === 'dark');
     document.documentElement.lang = store.language;
   }, [store]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const refresh = async () => {
+      if (store.isOffline) {
+        setAiConfigured(getGeminiAvailability().configured);
+        return;
+      }
+      const result = await checkGeminiAvailability(controller.signal);
+      if (!controller.signal.aborted) setAiConfigured(result.configured);
+    };
+    void refresh();
+    const removeListener = addGeminiKeyChangeListener(() => { void refresh(); });
+    return () => { controller.abort(); removeListener(); };
+  }, [store.isOffline]);
 
   useEffect(() => {
     if (!toast) return;
@@ -798,6 +933,60 @@ export default function App() {
     setStore(prev => ({ ...prev, questions: prev.questions.map(question => question.id === questionId ? { ...question, reply, status: 'answered' } : question) }));
     setReplyDrafts(prev => ({ ...prev, [questionId]: '' }));
     setToast(t.replySent);
+  }
+
+  async function getAiQuestionHint(question: VidyaSetuState['questions'][number]) {
+    const task = `question-${question.id}`;
+    if (aiTask) return;
+    setAiTask(task);
+    try {
+      const result = await getQuestionHint(question.text, store.language, grade === 'all' ? 3 : grade, store.isOffline);
+      setStore(prev => ({
+        ...prev,
+        questions: prev.questions.map(item => item.id === question.id ? { ...item, aiHint: result.value } : item),
+      }));
+    } catch (error) {
+      setToast(localizedGeminiError(error, store.language));
+    } finally {
+      setAiTask('');
+    }
+  }
+
+  async function draftTeacherLesson() {
+    if (aiTask) return;
+    setAiTask('teacher-draft');
+    try {
+      const language = uploadData.language === 'bilingual' ? store.language : uploadData.language;
+      const result = await draftLesson(uploadData.subject, uploadData.grade, language, store.isOffline);
+      const draft = result.value;
+      if (new Blob([draft.content]).size >= 30 * 1024) throw new Error('The generated lesson is over 30 KB. Please retry.');
+      setUploadData(prev => ({ ...prev, title: draft.title, content: draft.content, prompt: draft.prompt, correctAnswer: draft.correctAnswer }));
+      setToast(result.fromCache ? 'Using your saved AI lesson draft.' : 'AI lesson draft ready to review.');
+    } catch (error) {
+      setToast(localizedGeminiError(error, store.language));
+    } finally {
+      setAiTask('');
+    }
+  }
+
+  async function translateTeacherLesson(language: Lang) {
+    if (aiTask) return;
+    setAiTask(`translate-${language}`);
+    try {
+      const draft: LessonDraft = {
+        title: uploadData.title,
+        content: uploadData.content,
+        prompt: uploadData.prompt,
+        correctAnswer: uploadData.correctAnswer,
+      };
+      const result = await translateLessonDraft(draft, language, store.isOffline);
+      setUploadData(prev => ({ ...prev, ...result.value, language }));
+      setToast(result.fromCache ? 'Using your saved translation.' : 'Translation ready to review.');
+    } catch (error) {
+      setToast(localizedGeminiError(error, store.language));
+    } finally {
+      setAiTask('');
+    }
   }
 
   async function resetDemo() {
@@ -870,11 +1059,61 @@ export default function App() {
 
   function openLesson(lesson: Lesson, page = store.readerProgress[lesson.id] || 0) {
     setActiveLesson(lesson); setReaderPage(page); setQuizOpen(false); setQuizAnswers([]); setQuizSubmitted(false);
+    setReaderExplanation(''); setReaderAiQuiz([]); setReaderQuizAnswers([]); setReaderQuizRewarded(false); setReaderAiError('');
     setStore(prev => ({
       ...prev,
       lessonViews: { ...prev.lessonViews, [lesson.id]: (prev.lessonViews[lesson.id] || 0) + 1 },
       languageViews: { ...prev.languageViews, [store.language]: (prev.languageViews[store.language] || 0) + 1 },
     }));
+  }
+
+  async function explainReaderLesson() {
+    if (!activeLesson || aiTask) return;
+    setAiTask('reader-explain'); setReaderAiBusy(true); setReaderAiError('');
+    try {
+      const content = `${tr(store.language, activeLesson.title)}\n${activeLesson.content[store.language].join('\n')}`;
+      setReaderExplanation((await explainSimply(content, store.language, activeLesson.grade, store.isOffline)).value);
+    } catch (error) {
+      setReaderAiError(localizedGeminiError(error, store.language));
+    } finally {
+      setReaderAiBusy(false); setAiTask('');
+    }
+  }
+
+  async function generateReaderQuiz() {
+    if (!activeLesson || aiTask) return;
+    setAiTask('reader-quiz'); setReaderAiBusy(true); setReaderAiError('');
+    try {
+      const content = `${tr(store.language, activeLesson.title)}\n${activeLesson.content[store.language].join('\n')}`;
+      const questions = (await generateQuiz(content, store.language, activeLesson.grade, store.isOffline)).value;
+      setReaderAiQuiz(questions.slice(0, 2)); setReaderQuizAnswers([]); setReaderQuizRewarded(false);
+    } catch (error) {
+      setReaderAiError(localizedGeminiError(error, store.language));
+    } finally {
+      setReaderAiBusy(false); setAiTask('');
+    }
+  }
+
+  function answerReaderAiQuiz(index: number, answer: number) {
+    const answers = [...readerQuizAnswers];
+    answers[index] = answer;
+    setReaderQuizAnswers(answers);
+    if (readerAiQuiz.length && answers.length >= readerAiQuiz.length && readerAiQuiz.every((question, questionIndex) => answers[questionIndex] === question.answerIndex) && !readerQuizRewarded) {
+      setReaderQuizRewarded(true);
+      awardStars(1, activeLesson?.grade);
+    }
+  }
+
+  function saveSessionApiKey() {
+    try {
+      setSessionGeminiKey(apiKeyInput);
+      setApiKeyInput('');
+      setAiConfigured(getGeminiAvailability().configured);
+      setToast(apiKeyInput.trim() ? aiCopy[store.language].keySaved : aiCopy[store.language].keyRemoved);
+      setAiSetupOpen(false);
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : 'Could not save the key in this session.');
+    }
   }
 
   function gotoReaderPage(page: number) {
@@ -965,7 +1204,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="brand brand-home" onClick={() => { updateStore({ role: 'student' }); setTab('learn'); }} aria-label="VidyaSetu home"><div className="brand-mark"><BookOpen size={22} strokeWidth={2}/></div><div><strong>VidyaSetu</strong><small>DIGITAL CLASSROOM</small></div></button>
+        <button className="brand brand-home" onClick={() => { updateStore({ role: 'student' }); setTab('learn'); }} aria-label="VidyaSetu home"><div className="brand-mark"><BookOpen size={22} strokeWidth={2}/></div><div><strong>VidyaSetu</strong><small>DIGITAL LIBRARY</small></div></button>
         <div className="top-actions">
           <div className="language-switch" aria-label="Language">
             {(['en', 'kn', 'hi'] as Lang[]).map(l => (
@@ -974,6 +1213,9 @@ export default function App() {
               </button>
             ))}
           </div>
+          <button className="ai-setup-button" onClick={() => setAiSetupOpen(true)} aria-label={aiCopy[store.language].setup}>
+            <Sparkles size={16}/><span>{aiCopy[store.language].setup}</span>
+          </button>
           <button className={`network-pill ${store.isOffline ? 'offline' : 'online'}`} onClick={toggleConnectivity}>
             <span>•</span> {store.isOffline ? t.offlineMode : t.synced}
           </button>
@@ -995,9 +1237,10 @@ export default function App() {
       </div>
 
       {store.role === 'student' && <nav className="bottom-nav" aria-label="Main navigation">
-        <button className={tab === 'learn' ? 'active' : ''} onClick={() => setTab('learn')}><BookOpen size={21}/><span>{t.learn}</span></button>
+        <button className={tab === 'learn' ? 'active' : ''} onClick={() => setTab('learn')}><Leaf size={21}/><span>{t.learn}</span></button>
+        <button className={tab === 'library' ? 'active' : ''} onClick={() => setTab('library')}><BookOpen size={21}/><span>{store.language === 'kn' ? 'ಗ್ರಂಥಾಲಯ' : store.language === 'hi' ? 'पुस्तकालय' : 'Library'}</span></button>
         <button className={tab === 'activities' ? 'active' : ''} onClick={() => setTab('activities')}><Calculator size={21}/><span>{t.activities}</span></button>
-        <button className={tab === 'vault' ? 'active' : ''} onClick={() => setTab('vault')}><WifiOff size={21}/><span>{t.vault} ({store.saved.length})</span></button>
+        <button className={tab === 'vault' ? 'active' : ''} onClick={() => setTab('vault')}><WifiOff size={21}/><span>{t.vault} ({store.saved.length + store.libraryBookmarks.length})</span></button>
         <button className={tab === 'qa' ? 'active' : ''} onClick={() => setTab('qa')}><MessageSquare size={21}/><span>{t.qa}</span></button>
       </nav>}
 
@@ -1095,6 +1338,25 @@ export default function App() {
           </section>
         )}
 
+        {tab === 'library' && <LibraryView
+          lang={store.language}
+          isOffline={store.isOffline}
+          lessons={allLessons}
+          bookmarks={store.libraryBookmarks}
+          onSaveBookmark={(bookmark: LibraryBookmark) => setStore(prev => ({
+            ...prev,
+            libraryBookmarks: prev.libraryBookmarks.some(item => item.id === bookmark.id)
+              ? prev.libraryBookmarks.map(item => item.id === bookmark.id ? bookmark : item)
+              : [...prev.libraryBookmarks, bookmark],
+          }))}
+          onRemoveBookmark={id => setStore(prev => ({ ...prev, libraryBookmarks: prev.libraryBookmarks.filter(item => item.id !== id) }))}
+          onReadLesson={id => {
+            const lesson = allLessons.find(item => item.id === id && item.status === 'approved');
+            if (lesson) openLesson(lesson);
+          }}
+          onAwardStar={() => awardStars(1)}
+        />}
+
         {tab === 'activities' && (
           <section className="activities-page">
             {!activityStarted ? <>
@@ -1117,7 +1379,17 @@ export default function App() {
           <section>
             <div className="section-heading"><div><span>{t.vaultEyebrow}</span><h2>{t.myVault}</h2></div></div>
             <p className="muted">{t.vaultSub} <strong>{savedLessons.length} saved lessons · {vaultSizeKb} KB on this device</strong></p>
-            {savedLessons.length === 0 ? <div className="empty-state"><WifiOff size={38}/><h3>{t.noSaved}</h3></div> :
+            <SavedLibraryBookmarks
+              bookmarks={store.libraryBookmarks}
+              lang={store.language}
+              onRemove={id => setStore(prev => ({ ...prev, libraryBookmarks: prev.libraryBookmarks.filter(bookmark => bookmark.id !== id) }))}
+              onReadLesson={id => {
+                const lesson = allLessons.find(item => item.id === id && item.status === 'approved');
+                if (lesson) openLesson(lesson);
+              }}
+            />
+            {savedLessons.length === 0 && store.libraryBookmarks.length === 0 ? <div className="empty-state"><WifiOff size={38}/><h3>{t.noSaved}</h3></div> :
+              savedLessons.length > 0 &&
               <div className="lesson-grid">{savedLessons.map(l => (
                 <article className="lesson-card" key={l.id}>
                   <div className={`lesson-visual visual-${l.subject.toLowerCase()}`}><SubjectIcon subject={l.subject}/></div>
@@ -1143,6 +1415,13 @@ export default function App() {
                   <strong>{question.text}</strong>
                   <span className={`question-status ${question.status}`}>{question.status === 'answered' ? t.teacherAnswered : question.status === 'queued' ? t.queuedOffline : t.waitingReply}</span>
                 </button>
+                <div className="ai-question-tools">
+                  <button className="secondary-btn" disabled={aiDisabled || (aiTask !== '' && aiTask !== `question-${question.id}`)} onClick={() => getAiQuestionHint(question)}>
+                    <Sparkles size={16}/>{aiTask === `question-${question.id}` ? aiCopy[store.language].aiBusy : aiCopy[store.language].aiHint}
+                  </button>
+                  {(store.isOffline || aiDisabled) && <span className="ai-inline-status">{aiLabels.aiOffline}</span>}
+                  {question.aiHint && <div className="ai-verification-note"><strong>{aiCopy[store.language].pendingTeacher}</strong><p>{question.aiHint}</p></div>}
+                </div>
                 {expandedQuestionId === question.id && question.reply && <p className="question-reply"><UserCheck size={17}/>{question.reply}</p>}
                 {expandedQuestionId === question.id && store.role === 'teacher' && question.status !== 'answered' && <div className="teacher-reply-form">
                   <label htmlFor={`reply-${question.id}`}>{store.language === 'kn' ? 'ಶಿಕ್ಷಕರ ಉತ್ತರ' : store.language === 'hi' ? 'शिक्षक का जवाब' : 'Teacher reply'}</label>
@@ -1155,7 +1434,7 @@ export default function App() {
         )}
 
         {tab === 'admin' && (
-          <AdminPanel role={store.role} lang={store.language} t={t} lessons={allLessons} pending={visiblePending} isOffline={store.isOffline} scores={store.scores} lessonViews={store.lessonViews} languageViews={store.languageViews} activityCompletions={store.activityCompletions}
+          <AdminPanel role={store.role} lang={store.language} t={t} lessons={allLessons} pending={visiblePending} isOffline={store.isOffline} aiConfigured={aiConfigured} scores={store.scores} lessonViews={store.lessonViews} languageViews={store.languageViews} activityCompletions={store.activityCompletions}
             approve={id => setStore(prev => ({ ...prev, uploads: prev.uploads.map(u => u.id === id ? { ...u, status: prev.isOffline ? 'approval_queued' : 'approved' } : u) }))}
             reject={id => setStore(prev => ({ ...prev, uploads: prev.uploads.map(u => u.id === id ? { ...u, status: prev.isOffline ? 'rejection_queued' : 'rejected' } : u) }))}
             togglePick={id => setStore(prev => ({ ...prev, teacherPicks: prev.teacherPicks.includes(id) ? prev.teacherPicks.filter(x => x !== id) : [...prev.teacherPicks, id] }))}
@@ -1174,10 +1453,25 @@ export default function App() {
             <button className="secondary-btn" onClick={() => toggleSaved(activeLesson.id)}><WifiOff size={17}/>{store.saved.includes(activeLesson.id) ? t.saved : t.save}</button>
             <button className="secondary-btn" onClick={() => downloadSheet(activeLesson)}><Download size={18}/> {t.html}</button>
             <button className="secondary-btn" onClick={() => setQrLesson(activeLesson)}><QrCode size={18}/> {t.qr}</button>
+            <button className="secondary-btn" disabled={aiDisabled || readerAiBusy} onClick={explainReaderLesson}><Sparkles size={16}/>{aiLabels.explain}</button>
+            <button className="secondary-btn" disabled={aiDisabled || readerAiBusy} onClick={generateReaderQuiz}><Sparkles size={16}/>{aiLabels.makeQuiz}</button>
           </div>
+          {(store.isOffline || aiDisabled) && <p className="ai-inline-status">{aiLabels.aiOffline}</p>}
+          {readerAiBusy && <p className="library-message" role="status">{aiLabels.aiBusy}</p>}
+          {readerAiError && <p className="library-message" role="alert">{readerAiError}</p>}
           <div className={`reader-content ${highlightedText ? 'speaking-highlight' : ''}`} style={{ fontSize: `${fontScale}rem` }}>
             {activeLesson.content[store.language === 'kn' ? 'kn' : store.language === 'hi' ? 'hi' : 'en'][readerPage]}
           </div>
+          {readerExplanation && <div className="reader-ai-explanation"><h3>{aiLabels.explain}</h3><p>{readerExplanation}</p></div>}
+          {readerAiQuiz.length > 0 && <div className="reader-quiz ai-reader-quiz">
+            <h3>{aiLabels.makeQuiz}</h3>
+            {readerAiQuiz.map((question, questionIndex) => <article key={`${questionIndex}-${question.question}`}>
+              <strong>{question.question}</strong>
+              <div className="quiz-options">{question.options.map((option, optionIndex) => <button key={option} className={readerQuizAnswers[questionIndex] === optionIndex ? optionIndex === question.answerIndex ? 'correct' : 'wrong' : ''} onClick={() => answerReaderAiQuiz(questionIndex, optionIndex)}>{option}</button>)}</div>
+              {readerQuizAnswers[questionIndex] !== undefined && <p>{readerQuizAnswers[questionIndex] === question.answerIndex ? question.explanation : (store.language === 'kn' ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : store.language === 'hi' ? 'फिर से कोशिश करें।' : 'Try again.')}</p>}
+            </article>)}
+            {readerQuizRewarded && <div className="activity-status">{aiLabels.starEarned}</div>}
+          </div>}
           <div className="reader-footer">
             <button className="secondary-btn" disabled={readerPage === 0} onClick={() => gotoReaderPage(readerPage - 1)}>←</button>
             {readerPage < activeLesson.content[store.language].length - 1 ?
@@ -1198,8 +1492,16 @@ export default function App() {
             <label>{t.chooseSubject}<select value={uploadData.subject} onChange={e => setUploadData(p => ({ ...p, subject: e.target.value as Subject }))}>{subjects.map(s => <option key={s} value={s}>{subjectLabel(store.language, s)}</option>)}</select></label>
             <label>{t.languageLabel}<select value={uploadData.language} onChange={e => setUploadData(p => ({ ...p, language: e.target.value as Lang | 'bilingual' }))}><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option><option value="bilingual">{store.language === 'kn' ? 'ದ್ವಿಭಾಷೆ' : store.language === 'hi' ? 'द्विभाषी' : 'Bilingual'}</option></select></label>
             <label>{t.activityType}<select value={uploadData.type} onChange={e => setUploadData(p => ({ ...p, type: e.target.value as ActivityType }))}><option value="Story">{t.story}</option><option value="Match">{t.match}</option><option value="Math Lab">{t.math}</option></select></label>
+            <div className="wide ai-draft-row"><button className="secondary-btn" disabled={aiDisabled || aiTask !== ''} onClick={draftTeacherLesson}><Sparkles size={16}/>{aiTask === 'teacher-draft' ? aiLabels.aiBusy : aiLabels.draft}</button>{(store.isOffline || aiDisabled) && <span className="ai-inline-status">{aiLabels.aiOffline}</span>}</div>
           </div>}
           {uploadStep === 2 && <div className="form-grid">
+            <div className="wide ai-translate-row">
+              <strong>{aiLabels.translate}</strong>
+              {(['en', 'kn', 'hi'] as Lang[]).map(language => <button key={language} className="secondary-btn" disabled={aiDisabled || aiTask !== ''} onClick={() => translateTeacherLesson(language)}>
+                <Sparkles size={14}/>{language === 'en' ? 'EN' : language === 'kn' ? 'ಕ' : 'हि'}
+              </button>)}
+              {(store.isOffline || aiDisabled) && <span className="ai-inline-status">{aiLabels.aiOffline}</span>}
+            </div>
             <label className="wide">{t.promptLabel}<input value={uploadData.prompt} onChange={e => setUploadData(p => ({ ...p, prompt: e.target.value }))}/></label>
             <label className="wide">{t.contentLabel}<textarea rows={7} maxLength={5000} value={uploadData.content} onChange={e => setUploadData(p => ({ ...p, content: e.target.value }))}/></label>
             <label>{t.answerLabel}<input value={uploadData.correctAnswer} onChange={e => setUploadData(p => ({ ...p, correctAnswer: e.target.value }))}/></label>
@@ -1220,6 +1522,24 @@ export default function App() {
           </div>
         </Modal>
       )}
+      {aiSetupOpen && <Modal title={aiLabels.setupTitle} onClose={() => setAiSetupOpen(false)} closeLabel={store.language === 'kn' ? 'ಮುಚ್ಚಿ' : store.language === 'hi' ? 'बंद करें' : 'Close'}>
+        <div className="ai-setup-content">
+          <p role="status">{aiConfigured ? aiLabels.keyReady : aiLabels.keyMissing}</p>
+          <label>{aiLabels.keyLabel}<input
+            type="password"
+            autoComplete="off"
+            value={apiKeyInput}
+            onChange={event => setApiKeyInput(event.target.value)}
+            placeholder={aiConfigured ? '••••••••••••••••' : 'AIza…'}
+            disabled={Boolean(import.meta.env.VITE_GEMINI_API_KEY)}
+          /></label>
+          <p className="ai-security-note">{aiLabels.keyWarning}</p>
+          <div className="modal-actions">
+            {!import.meta.env.VITE_GEMINI_API_KEY && <button className="secondary-btn" onClick={() => { setSessionGeminiKey(''); setApiKeyInput(''); setAiConfigured(false); setToast(aiLabels.keyRemoved); }}>{aiLabels.remove}</button>}
+            <button className="primary-btn" onClick={saveSessionApiKey} disabled={Boolean(import.meta.env.VITE_GEMINI_API_KEY) || !apiKeyInput.trim()}>{aiLabels.save}</button>
+          </div>
+        </div>
+      </Modal>}
       {toast && <div className="toast">{toast}</div>}
       <footer className="app-footer"><span>{t.footer}</span><button onClick={resetDemo}>{t.resetDemo}</button></footer>
     </div>

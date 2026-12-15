@@ -31,7 +31,7 @@ app.use(express.json({ limit: '2mb' }));
 
 // Initialize Server-Side Gemini Client (with required User-Agent header)
 function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     return null;
   }
@@ -44,6 +44,8 @@ function getGeminiClient(): GoogleGenAI | null {
     },
   });
 }
+
+const GEMINI_MODEL = process.env.GEMINI_MODEL || process.env.VITE_GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 // Local Ollama Fallback Helper (http://localhost:11434/api/generate)
 async function tryLocalOllama(prompt: string): Promise<string | null> {
@@ -92,6 +94,106 @@ function checkRateLimit(ip: string, maxRequests = 40, windowMs = 60_000): boolea
   return true;
 }
 
+app.get('/api/ai/status', (_req, res) => {
+  const configured = Boolean(getGeminiClient());
+  res.json({ available: configured, configured, model: GEMINI_MODEL });
+});
+
+app.post('/api/ai/generate', async (req, res) => {
+  if (!checkRateLimit(req.ip || 'local', 20, 60_000)) {
+    return res.status(429).json({ error: 'Too many AI requests. Please try again shortly.' });
+  }
+  const ai = getGeminiClient();
+  if (!ai) return res.status(503).json({ error: 'Gemini API key is not configured on the server.' });
+  const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.slice(0, 9000) : '';
+  const language = req.body?.language === 'kn' || req.body?.language === 'hi' ? req.body.language : 'en';
+  const format = req.body?.format === 'json' ? 'json' : 'text';
+  if (!prompt) return res.status(400).json({ error: 'A prompt is required.' });
+  const targetLanguage = language === 'kn' ? 'Kannada (ಕನ್ನಡ)' : language === 'hi' ? 'Hindi (हिन्दी)' : 'English';
+  try {
+    const response = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: prompt,
+      config: {
+        systemInstruction: `You are a kind, accurate and safe learning assistant for Indian primary-school children (Classes 1–5, ages 6–11). Use simple, encouraging language. Do not request personal information or produce harmful content. Match the requested language: ${targetLanguage}. Do not invent facts not present in the prompt.`,
+        ...(format === 'json' ? { responseMimeType: 'application/json' } : {}),
+      },
+    });
+    const text = response.text?.trim();
+    if (!text) return res.status(502).json({ error: 'Gemini returned an empty answer.' });
+    return res.json({ text, source: 'gemini-server' });
+  } catch (error) {
+    console.error('Error in POST /api/ai/generate:', error);
+    return res.status(502).json({ error: 'Gemini could not complete this request.' });
+  }
+});
+
+app.post('/api/ai/library-preview', async (req, res) => {
+  if (!checkRateLimit(req.ip || 'local', 20, 60_000)) {
+    return res.status(429).json({ error: 'Too many preview requests. Please try again shortly.' });
+  }
+  const ai = getGeminiClient();
+  if (!ai) return res.status(503).json({ error: 'Gemini API key is not configured on the server.' });
+
+  const title = typeof req.body?.title === 'string' ? req.body.title.slice(0, 240) : '';
+  const author = typeof req.body?.author === 'string' ? req.body.author.slice(0, 180) : '';
+  const description = typeof req.body?.description === 'string' ? req.body.description.slice(0, 3000) : '';
+  const subject = typeof req.body?.subject === 'string' ? req.body.subject.slice(0, 80) : 'Primary education';
+  const grade = Number.isInteger(req.body?.grade) && req.body.grade >= 1 && req.body.grade <= 5 ? req.body.grade : null;
+  const language = req.body?.language === 'kn' || req.body?.language === 'hi' ? req.body.language : 'en';
+  if (!title) return res.status(400).json({ error: 'A book title is required.' });
+  const languageName = language === 'kn' ? 'Kannada (ಕನ್ನಡ)' : language === 'hi' ? 'Hindi (हिन्दी)' : 'simple English';
+
+  try {
+    const response = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: `Create a safe, age-appropriate reading preview and a short comprehension quiz for primary-school learners.
+Book title: ${title}
+Author or publisher: ${author}
+Class: ${grade ? `Class ${grade}` : 'Primary school'}
+Subject: ${subject}
+Catalog description: ${description}
+Write the summary and quiz in ${languageName}. Do not claim details that are not supported by the provided catalog description.`,
+      config: {
+        systemInstruction: 'You are a careful primary-school reading companion. Never invent plot details. If the catalog description lacks book content, explain what can be inferred only from its title/metadata and make the quiz about reading comprehension habits, not fabricated facts.',
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            summary: { type: Type.STRING },
+            quiz: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  question: { type: Type.STRING },
+                  options: { type: Type.ARRAY, items: { type: Type.STRING } },
+                  answerIndex: { type: Type.INTEGER },
+                  explanation: { type: Type.STRING },
+                },
+                required: ['question', 'options', 'answerIndex', 'explanation'],
+              },
+            },
+          },
+          required: ['summary', 'quiz'],
+        },
+      },
+    });
+    const parsed: unknown = JSON.parse((response.text || '').trim());
+    if (!parsed || typeof parsed !== 'object' || !('summary' in parsed) || !('quiz' in parsed) || !Array.isArray(parsed.quiz)) {
+      return res.status(502).json({ error: 'Gemini returned an invalid preview.' });
+    }
+    return res.json({
+      summary: typeof parsed.summary === 'string' ? parsed.summary : '',
+      quiz: parsed.quiz.slice(0, 3),
+      source: 'gemini',
+    });
+  } catch (error) {
+    console.error('Error in POST /api/ai/library-preview:', error);
+    return res.status(502).json({ error: 'Gemini could not prepare a preview. Please try again later.' });
+  }
+});
+
 // Public + Optional Auth Bootstrap Route
 app.get('/api/bootstrap', async (req, res) => {
   try {
@@ -134,7 +236,7 @@ Draft a concise 3-step primary-school hint in ${targetLangName}:`;
     if (ai) {
       try {
         const response = await ai.models.generateContent({
-          model: 'gemini-3-flash-preview',
+          model: GEMINI_MODEL,
           contents: promptText,
           config: {
             systemInstruction: systemPrompt,
@@ -223,7 +325,7 @@ ${parsedText}`;
     if (ai) {
       try {
         const response = await ai.models.generateContent({
-          model: 'gemini-3-flash-preview',
+          model: GEMINI_MODEL,
           contents: promptText,
           config: {
             systemInstruction: `You are an Indian Primary School curriculum designer for ${classGrade} ${subject} (ages 6-11). Produce 3 short revision takeaways and 3 simple self-check MCQs strictly in ${targetLangName}.`,

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import type { LibraryBookmark } from '../data/libraryCatalog.ts';
 
 export type AppLanguage = 'en' | 'kn' | 'hi';
 export type AppRole = 'student' | 'teacher' | 'school_admin' | 'education_officer';
@@ -43,17 +44,19 @@ export interface ClassroomQuestion {
   text: string;
   status: 'answered' | 'waiting' | 'queued';
   reply?: string;
+  aiHint?: string;
 }
 
 export interface VidyaSetuState {
   language: AppLanguage;
   theme: 'light' | 'dark';
   role: AppRole;
-  activeStudentTab: 'learn' | 'activities' | 'vault' | 'qa';
+  activeStudentTab: 'learn' | 'library' | 'activities' | 'vault' | 'qa';
   isOffline: boolean;
   stars: number;
   streak: number;
   saved: number[];
+  libraryBookmarks: LibraryBookmark[];
   scores: Record<number, number>;
   readerProgress: Record<number, number>;
   lessonViews: Record<number, number>;
@@ -69,7 +72,7 @@ export interface VidyaSetuState {
 const STORAGE_KEY = 'vidyasetu_app_state_v1';
 const defaults: VidyaSetuState = {
   language: 'en', theme: 'light', role: 'student', activeStudentTab: 'learn', isOffline: typeof navigator === 'undefined' ? true : !navigator.onLine,
-  stars: 12, streak: 3, saved: [], scores: {}, readerProgress: {}, lessonViews: {}, languageViews: { en: 0, kn: 0, hi: 0 }, activityCompletions: {}, lessons: [], uploads: [],
+  stars: 12, streak: 3, saved: [], libraryBookmarks: [], scores: {}, readerProgress: {}, lessonViews: {}, languageViews: { en: 0, kn: 0, hi: 0 }, activityCompletions: {}, lessons: [], uploads: [],
   teacherPicks: [], verifiedTeachers: [],
   questions: [
     { id: 1, text: 'How do I remember the 5 times table?', status: 'answered', reply: 'Try counting in groups of five: 5, 10, 15, 20. Use your fingers to help!' },
@@ -82,6 +85,26 @@ const StoreContext = createContext<{
   setState: React.Dispatch<React.SetStateAction<VidyaSetuState>>;
 } | null>(null);
 
+function validLibraryBookmarks(value: unknown): LibraryBookmark[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is LibraryBookmark =>
+    Boolean(
+      item &&
+      typeof item === 'object' &&
+      typeof item.id === 'string' &&
+      typeof item.title === 'string' &&
+      typeof item.author === 'string' &&
+      typeof item.summary === 'string' &&
+      typeof item.source === 'string' &&
+      typeof item.category === 'string' &&
+      typeof item.access === 'string' &&
+      typeof item.language === 'string' &&
+      typeof item.savedAt === 'string' &&
+      typeof item.notes === 'string',
+    ),
+  );
+}
+
 export function VidyaSetuProvider({ children, initialLessons }: { children: React.ReactNode; initialLessons: Lesson[] }) {
   const [state, setState] = useState<VidyaSetuState>(() => {
     try {
@@ -92,6 +115,7 @@ export function VidyaSetuProvider({ children, initialLessons }: { children: Reac
           ...defaults,
           ...parsed,
           saved: parsed.saved || defaults.saved,
+          libraryBookmarks: validLibraryBookmarks(parsed.libraryBookmarks),
           scores: { ...defaults.scores, ...parsed.scores },
           readerProgress: { ...defaults.readerProgress, ...parsed.readerProgress },
           lessonViews: { ...defaults.lessonViews, ...parsed.lessonViews },
