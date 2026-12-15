@@ -1,995 +1,393 @@
-import { ContentLanguage, GradeLevel, SubjectType, UiLanguage, UserRole } from '../types.ts';
+import { LanguageCode } from '../types.ts';
 
-export interface UiTranslation {
-  header: {
-    brand: string;
-    subtitle: string;
-    offlineMode: string;
-    syncedMode: string;
-    syncedToast: string;
-    languageLabel: string;
-    toggleTheme: string;
-    homeAriaLabel: string;
+export type { LanguageCode };
+
+export interface TranslationDictionary {
+  langName: string;
+  shortCode: string;
+  speechLocale: string;
+  status: {
+    synced: string;
+    offline: string;
+    lightMode: string;
+    darkMode: string;
   };
-  demoStrip: {
+  roles: {
     label: string;
-    roles: Record<UserRole, string>;
-    mobileRoles: Record<UserRole, [string, string?]>;
+    student: string;
+    teacher: string;
+    schoolAdmin: string;
+    educationOfficer: string;
   };
-  bottomNav: {
+  nav: {
     learn: string;
     activities: string;
     vault: string;
     qa: string;
+    upload: string;
+    admin: string;
   };
-  footer: {
-    tagline: string;
-    resetDemo: string;
+  gamification: {
+    starsEarned: string;
+    dayStreak: string;
+    continueLearning: string;
+    resumeLesson: string;
+    startFirstLesson: string;
   };
-  home: {
-    eyebrow: string;
+  hero: {
     title: string;
     subtitle: string;
-    starsSuffix: string;
-    streakSuffix: string;
-    continueEyebrow: string;
-    continueButton: string;
+    searchPlaceholder: string;
     chooseClass: string;
-    classes: Record<GradeLevel, string>;
-    filterTitle: string;
-    filterAll: string;
-    filterSmallest: string;
-    exploreSubjects: string;
-    lessonsWord: string;
-    matchingLessonsHeading: string;
-    clearFilters: string;
-    subjects: Record<SubjectType, string>;
+    chooseSubject: string;
+    allClasses: string;
+    allSubjects: string;
+    allLanguages: string;
+    smallestBadge: string;
   };
-  lessonList: {
-    backToLearn: string;
-    sampleLessonsSuffix: string;
-    allClassesLabel: string;
-    title: string;
-    subtitle: string;
+  classes: Record<string, string>;
+  subjects: Record<string, string>;
+  sections: {
+    lessonsList: string;
+    offlineVaultTitle: string;
+    offlineVaultSubtitle: string;
+    offlineEmpty: string;
+    collections: string;
+  };
+  actions: {
     openLesson: string;
-    teacherPick: string;
-    emptyState: string;
-    resetFilter: string;
-  };
-  reader: {
-    closeReader: string;
-    savedCopyTag: string;
-    onlineCopyTag: string;
-    listen: string;
-    stop: string;
     saveOffline: string;
     savedOffline: string;
     downloadHtml: string;
-    printQrCard: string;
-    audioCaption: string;
-    voiceMissingNote: string;
-    downloadedPrefix: string;
-    fontSizeAria: string;
-    stepLabel: string;
-    quizTitle: string;
-    questionOf: string;
-    helperTap: string;
-    tryAgainPrompt: string;
-    earnedTitle: string;
-    backToLearnBtn: string;
+    qrCard: string;
+    listen: string;
+    stopListening: string;
+    uploadLesson: string;
+    askDoubt: string;
+    shareTip: string;
+    report: string;
+    account: string;
+    clearFilters: string;
+    selfCheckQuiz: string;
   };
   activities: {
-    hubEyebrowPrefix: string;
-    hubTitle: string;
-    hubSubtitle: string;
-    startBtn: string;
-    tapMatchCardTitle: string;
-    tapMatchCardDesc: string;
-    mathLabCardTitle: string;
-    mathLabCardDesc: string;
-    backToActivities: string;
-    wordGameEyebrowPrefix: string;
-    tapMatchTitle: string;
-    tapMatchSubtitleKn: string;
-    tapMatchSubtitleHi: string;
-    matchedOf: string;
-    roundLabel: string;
-    roundTitles: { fruits: string; animals: string; shapes: string };
-    picturesCol: string;
-    wordsColKn: string;
-    wordsColHi: string;
-    listenBtn: string;
-    stopBtn: string;
-    initialBanner: string;
-    selectedPromptPrefix: string;
-    selectedPromptMidKn: string;
-    selectedPromptMidHi: string;
-    wrongBannerPrefix: string;
-    wrongTryAgain: string;
-    tryAgainBtn: string;
-    starBannerPrefix: string;
-    goodMatchPrefix: string;
-    meansLabel: string;
-    nextRoundBtn: string;
-    moreActivitiesBtn: string;
-    playAgainBtn: string;
-    mathEyebrowPrefix: string;
-    mathProblemOf: string;
-    chooseAnswerLabel: string;
-    showHintBtn: string;
-    hideHintBtn: string;
-    hintTitle: string;
-    mathWrongFeedback: string;
-    mathSuccessTitle: string;
-    nextProblemBtn: string;
-  };
-  vault: {
-    eyebrow: string;
     title: string;
     subtitle: string;
-    bannerSaved: string;
-    bannerSizeSuffix: string;
-    openSaved: string;
-    removeSaved: string;
-    emptyTitle: string;
-    emptyBody: string;
+    matchTab: string;
+    mathTab: string;
+    matchInstruction: string;
+    listenWord: string;
+    matchedGreat: string;
+    tryAgainHint: string;
+    nextRound: string;
+    mathInstruction: string;
+    showVisualHint: string;
+    hideVisualHint: string;
+    correctAnswer: string;
+    tryAnotherNumber: string;
+    nextProblem: string;
   };
-  qa: {
-    eyebrow: string;
-    title: string;
-    subtitle: string;
-    offlineNotice: string;
-    syncedNotice: string;
-    statusAnswered: string;
-    statusWaiting: string;
-    statusQueued: string;
-    yourQuestionHeading: string;
-    placeholder: string;
-    saveQuestion: string;
-    teacherAnswerLabel: string;
-  };
-  teacher: {
-    eyebrow: string;
-    title: string;
-    subtitle: string;
-    steps: [string, string, string];
-    gradeLabel: string;
-    subjectLabel: string;
-    titleLabel: string;
-    titleRequiredError: string;
-    languageLabel: string;
-    nextStep: string;
-    backStep: string;
-    fileLimitText: string;
-    safeBadge: string;
-    largeBadge: string;
-    replaceFile: string;
-    useSampleFile: string;
-    fileTooLargeError: string;
-    activityTypeLabel: string;
-    activityTypes: {
-      counting: string;
-      match: string;
-      reading: string;
-    };
-    promptLabel: string;
-    lessonTextLabel: string;
-    correctAnswerLabel: string;
-    previewEyebrow: string;
-    offlineSubmitNotice: string;
-    syncedSubmitNotice: string;
-    submitUpload: string;
-    confirmQueuedTitle: string;
-    confirmSyncedTitle: string;
-    confirmQueuedBadge: string;
-    confirmSyncedBadge: string;
-    startAnother: string;
-  };
-  admin: {
-    eyebrow: string;
-    title: string;
-    subtitle: string;
-    pendingLabel: string;
-    showingQueueLabel: string;
-    offlineNotice: string;
-    teacherPick: string;
-    approve: string;
-    reject: string;
-    approvalQueued: string;
-    rejectionQueued: string;
-    queuedOfflineBadge: string;
-    pendingReviewBadge: string;
-    footerNote: string;
-    emptyQueue: string;
-  };
-  officer: {
-    eyebrow: string;
-    title: string;
-    subtitle: string;
-    kpiLearners: string;
-    kpiCompletion: string;
-    kpiSchools: string;
-    completionTitle: string;
-    completionSub: string;
-    languageUsageTitle: string;
-    languageUsageSub: string;
-    footerNote: string;
-  };
-  qr: {
-    backToLesson: string;
-    printCard: string;
-    eyebrow: string;
-    instruction: string;
-    caption: string;
-  };
-  contentLanguages: Record<ContentLanguage, string>;
 }
 
-export const TRANSLATIONS: Record<UiLanguage, UiTranslation> = {
+export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
   en: {
-    header: {
-      brand: 'VidyaSetu',
-      subtitle: '/ DIGITAL CLASSROOM',
-      offlineMode: '• Offline Mode',
-      syncedMode: '• Synced',
-      syncedToast: 'Synced with school server',
-      languageLabel: 'LANGUAGE',
-      toggleTheme: 'Toggle theme',
-      homeAriaLabel: 'Go to Student Learn Home',
+    langName: 'English',
+    shortCode: 'EN',
+    speechLocale: 'en-IN',
+    status: {
+      synced: 'Synced',
+      offline: 'Offline Mode',
+      lightMode: 'Light',
+      darkMode: 'Dark',
     },
-    demoStrip: {
-      label: 'DEMO VIEW',
-      roles: {
-        student: 'Student',
-        teacher: 'Teacher',
-        admin: 'School Admin',
-        officer: 'Education Officer',
-      },
-      mobileRoles: {
-        student: ['Student'],
-        teacher: ['Teacher'],
-        admin: ['School', 'Admin'],
-        officer: ['Education', 'Officer'],
-      },
+    roles: {
+      label: 'Role',
+      student: 'Student',
+      teacher: 'Teacher',
+      schoolAdmin: 'School Admin',
+      educationOfficer: 'Education Officer',
     },
-    bottomNav: {
+    nav: {
       learn: 'Learn',
       activities: 'Activities',
       vault: 'Offline Vault',
       qa: 'Q&A',
+      upload: 'Upload',
+      admin: 'Admin',
     },
-    footer: {
-      tagline: 'VidyaSetu · Offline-first digital classroom for Classes 1–5',
-      resetDemo: 'Reset Demo Data',
+    gamification: {
+      starsEarned: 'Stars Earned',
+      dayStreak: 'Day Streak',
+      continueLearning: 'Continue Learning',
+      resumeLesson: 'Resume Lesson',
+      startFirstLesson: 'Pick a lesson below to begin!',
     },
-    home: {
-      eyebrow: 'YOUR LEARNING SPACE',
-      title: 'Ready to learn?',
-      subtitle: 'Choose a class and explore a lesson.',
-      starsSuffix: 'stars',
-      streakSuffix: '-day streak',
-      continueEyebrow: 'CONTINUE LEARNING',
-      continueButton: 'Keep learning',
-      chooseClass: 'Choose your class',
-      classes: {
-        'Class 1': 'Class 1',
-        'Class 2': 'Class 2',
-        'Class 3': 'Class 3',
-        'Class 4': 'Class 4',
-        'Class 5': 'Class 5',
-      },
-      filterTitle: 'Lesson language & size',
-      filterAll: 'All',
-      filterSmallest: 'Smallest (<100 KB)',
-      exploreSubjects: 'Explore subjects',
-      lessonsWord: 'lessons',
-      matchingLessonsHeading: 'Matching lessons',
-      clearFilters: 'Clear filters',
-      subjects: {
-        Mathematics: 'Mathematics',
-        EVS: 'EVS',
-        English: 'English',
-        Kannada: 'ಕನ್ನಡ',
-        Hindi: 'ಹಿಂದಿ',
-      },
+    hero: {
+      title: 'Learn, Play & Read Offline',
+      subtitle: 'Primary lessons for Classes 1 to 5 in English, Kannada, and Hindi.',
+      searchPlaceholder: 'Search numbers, plants, stories, alphabet...',
+      chooseClass: 'Choose Your Class',
+      chooseSubject: 'Choose a Subject',
+      allClasses: 'All (1–5)',
+      allSubjects: 'All Subjects',
+      allLanguages: 'All Languages',
+      smallestBadge: 'Smallest (<100 KB)',
     },
-    lessonList: {
-      backToLearn: 'Learn',
-      sampleLessonsSuffix: 'SAMPLE LESSONS',
-      allClassesLabel: 'ALL CLASSES',
-      title: 'Find a lesson',
-      subtitle: 'Choose a small lesson to open, listen to or save.',
-      openLesson: 'Open lesson',
-      teacherPick: 'Teacher Pick',
-      emptyState: 'No lessons match this filter yet.',
-      resetFilter: 'Show all lessons',
+    classes: {
+      'Class 1': 'Class 1',
+      'Class 2': 'Class 2',
+      'Class 3': 'Class 3',
+      'Class 4': 'Class 4',
+      'Class 5': 'Class 5',
     },
-    reader: {
-      closeReader: 'Close reader',
-      savedCopyTag: 'SAVED COPY',
-      onlineCopyTag: 'LOCAL PACK',
+    subjects: {
+      Mathematics: 'Mathematics',
+      EVS: 'EVS',
+      English: 'English',
+      Kannada: 'Kannada',
+      Hindi: 'Hindi',
+    },
+    sections: {
+      lessonsList: 'Primary Lessons',
+      offlineVaultTitle: 'My Offline Vault',
+      offlineVaultSubtitle: 'Saved on your device — opens anytime with zero mobile data.',
+      offlineEmpty: 'No lessons saved offline yet. Tap "Save Offline" on any lesson card.',
+      collections: 'Teacher Study Packs',
+    },
+    actions: {
+      openLesson: 'Open Lesson',
+      saveOffline: 'Save Offline',
+      savedOffline: 'Saved Offline',
+      downloadHtml: 'Download (<30 KB)',
+      qrCard: 'QR Card',
       listen: 'Listen',
-      stop: 'Stop',
-      saveOffline: 'Save offline',
-      savedOffline: 'Saved offline',
-      downloadHtml: 'HTML <30 KB',
-      printQrCard: 'Print QR card',
-      audioCaption: 'Audio needs an installed voice.',
-      voiceMissingNote: 'Regional voice not installed in this browser — highlighting reading text instead.',
-      downloadedPrefix: 'Downloaded',
-      fontSizeAria: 'Reading text size',
-      stepLabel: 'Step',
-      quizTitle: 'Self-check quiz',
-      questionOf: 'of',
-      helperTap: 'Tap one answer. You can try again.',
-      tryAgainPrompt: 'Not quite. Look back at the picture and try another answer.',
-      earnedTitle: 'One star earned!',
-      backToLearnBtn: 'Back to Learn',
+      stopListening: 'Stop',
+      uploadLesson: 'Upload Lesson',
+      askDoubt: 'Ask a Question',
+      shareTip: 'Teacher Tip',
+      report: 'Report',
+      account: 'Account',
+      clearFilters: 'Reset Filters',
+      selfCheckQuiz: 'Self-Check Quiz',
     },
     activities: {
-      hubEyebrowPrefix: 'PRACTICE',
-      hubTitle: 'Learn by doing',
-      hubSubtitle: 'Two quick games. No downloads needed.',
-      startBtn: 'Start',
-      tapMatchCardTitle: 'Tap to match',
-      tapMatchCardDesc: 'Find the word for each fruit.',
-      mathLabCardTitle: 'Visual math lab',
-      mathLabCardDesc: 'Count mangoes and pick a number.',
-      backToActivities: 'Activities',
-      wordGameEyebrowPrefix: 'WORD GAME',
-      tapMatchTitle: 'Tap to match',
-      tapMatchSubtitleKn: 'Tap a picture, then tap its Kannada word.',
-      tapMatchSubtitleHi: 'Tap a picture, then tap its Hindi word.',
-      matchedOf: 'of 3 matched',
-      roundLabel: 'Round',
-      roundTitles: {
-        fruits: 'Fruits',
-        animals: 'Animals',
-        shapes: 'Shapes',
-      },
-      picturesCol: 'PICTURES',
-      wordsColKn: 'WORDS · ಕನ್ನಡ',
-      wordsColHi: 'WORDS · हिन्दी',
-      listenBtn: 'Listen',
-      stopBtn: 'Stop',
-      initialBanner: 'Listen to any picture before you choose.',
-      selectedPromptPrefix: 'selected — Now tap the',
-      selectedPromptMidKn: 'Kannada word for',
-      selectedPromptMidHi: 'Hindi word for',
-      wrongBannerPrefix: 'Not quite — Try again.',
-      wrongTryAgain: 'Look closely for the word matching',
-      tryAgainBtn: 'Try again',
-      starBannerPrefix: 'You earned a star!',
-      goodMatchPrefix: 'Good match!',
-      meansLabel: 'means',
-      nextRoundBtn: 'Play next round',
-      moreActivitiesBtn: 'More activities',
-      playAgainBtn: 'Play again',
-      mathEyebrowPrefix: 'MATH LAB',
-      mathProblemOf: 'Problem',
-      chooseAnswerLabel: 'CHOOSE YOUR ANSWER',
-      showHintBtn: 'Show visual hint',
-      hideHintBtn: 'Hide visual hint',
-      hintTitle: 'Count one at a time',
-      mathWrongFeedback: 'Not quite — tap Show visual hint or try another number.',
-      mathSuccessTitle: 'You earned a star!',
-      nextProblemBtn: 'Next problem',
-    },
-    vault: {
-      eyebrow: 'ON THIS DEVICE',
-      title: 'Offline vault',
-      subtitle: 'Saved lessons work without mobile data.',
-      bannerSaved: 'saved lessons',
-      bannerSizeSuffix: 'on this device',
-      openSaved: 'Open saved lesson',
-      removeSaved: 'Remove',
-      emptyTitle: 'No saved lessons yet',
-      emptyBody: 'Open any lesson and tap Save offline to read without mobile data.',
-    },
-    qa: {
-      eyebrow: 'CLASSROOM HELP',
-      title: 'Ask a question',
-      subtitle: 'Questions are shared only with your class and teacher.',
-      offlineNotice: 'Offline mode · New questions wait for school Wi-Fi.',
-      syncedNotice: 'Synced · New questions are sent to your teacher.',
-      statusAnswered: 'Teacher answered',
-      statusWaiting: 'Waiting for reply',
-      statusQueued: 'Queued offline',
-      yourQuestionHeading: 'Your question',
-      placeholder: 'What would you like to ask?',
-      saveQuestion: 'Save question',
-      teacherAnswerLabel: 'Teacher reply',
-    },
-    teacher: {
-      eyebrow: 'TEACHER WORKSPACE',
-      title: 'Upload a lesson',
-      subtitle: 'Create a small lesson for your classroom.',
-      steps: [
-        '01 Curriculum & Language',
-        '02 File & Activity Content',
-        '03 Auto-SVG Preview & Submit',
-      ],
-      gradeLabel: 'Grade',
-      subjectLabel: 'Subject',
-      titleLabel: 'Lesson title',
-      titleRequiredError: 'Please enter a lesson title to continue.',
-      languageLabel: 'Lesson language',
-      nextStep: 'Next step',
-      backStep: 'Back',
-      fileLimitText: 'Limit: less than 5 MB',
-      safeBadge: '2G/3G Safe',
-      largeBadge: 'Under 5 MB',
-      replaceFile: 'Choose file',
-      useSampleFile: 'Use sample file',
-      fileTooLargeError: 'File exceeds 5 MB limit. Please select a lighter file under 5 MB.',
-      activityTypeLabel: 'Activity type',
-      activityTypes: {
-        counting: 'Visual counting',
-        match: 'Tap to match',
-        reading: 'Reading lesson',
-      },
-      promptLabel: 'Prompt',
-      lessonTextLabel: 'Lesson text',
-      correctAnswerLabel: 'Correct answer',
-      previewEyebrow: 'AUTO-SVG PREVIEW',
-      offlineSubmitNotice: 'Offline now. Submit queues this upload for review after sync.',
-      syncedSubmitNotice: 'Connected. Submit sends this lesson to School Admin review.',
-      submitUpload: 'Submit upload',
-      confirmQueuedTitle: 'Upload queued — Your draft is safe on this device.',
-      confirmSyncedTitle: 'Upload submitted — Waiting for School Admin review.',
-      confirmQueuedBadge: 'Waiting for school Wi-Fi',
-      confirmSyncedBadge: 'Pending review',
-      startAnother: 'Start another upload',
-    },
-    admin: {
-      eyebrow: 'SCHOOL ADMIN / REVIEW',
-      title: 'Pending uploads',
-      subtitle: 'Review teacher lessons before students see them.',
-      pendingLabel: 'pending',
-      showingQueueLabel: 'Showing last synced queue',
-      offlineNotice: 'Offline mode · Decisions will queue until school Wi-Fi syncs.',
-      teacherPick: 'Teacher Pick',
-      approve: 'Approve',
-      reject: 'Reject',
-      approvalQueued: 'Approval queued',
-      rejectionQueued: 'Rejection queued',
-      queuedOfflineBadge: 'Queued from teacher',
-      pendingReviewBadge: 'Pending review',
-      footerNote: 'Reviews are queued offline and sent when the school reconnects.',
-      emptyQueue: 'All uploads have been reviewed.',
-    },
-    officer: {
-      eyebrow: 'EDUCATION OFFICER / CLUSTER VIEW',
-      title: 'Learning overview',
-      subtitle: 'Activity and language trends across 12 schools.',
-      kpiLearners: 'Active learners',
-      kpiCompletion: 'Completion',
-      kpiSchools: 'Schools synced',
-      completionTitle: 'Activity completion',
-      completionSub: 'Completed activities ÷ started activities',
-      languageUsageTitle: 'Lesson language usage',
-      languageUsageSub: 'Share of lessons opened',
-      footerNote: 'Fixture data 1–7 July · Live updates as learners complete lessons',
-    },
-    qr: {
-      backToLesson: 'Back to lesson',
-      printCard: 'Print card',
-      eyebrow: 'VIDYASETU / CLASSROOM NOTICEBOARD',
-      instruction: 'Scan on School Wi-Fi — No Mobile Data Needed',
-      caption: "Demo address · Requires the school's local lesson server.",
-    },
-    contentLanguages: {
-      en: 'English',
-      kn: 'ಕನ್ನಡ',
-      hi: 'हिन्दी',
+      title: 'Interactive Learning Activities',
+      subtitle: 'Tap to learn words and numbers — earns stars offline!',
+      matchTab: 'Tap-to-Match',
+      mathTab: 'Visual Math Lab',
+      matchInstruction: '1. Tap a picture on the left (or tap Listen). 2. Tap the matching word on the right.',
+      listenWord: 'Listen',
+      matchedGreat: 'Great match! +2 Stars',
+      tryAgainHint: 'Almost! Listen closely and try another word.',
+      nextRound: 'Next Set',
+      mathInstruction: 'Count the blocks or hop on the number line, then tap the answer!',
+      showVisualHint: 'Show Visual Hint',
+      hideVisualHint: 'Hide Visual Hint',
+      correctAnswer: 'Well done! +3 Stars',
+      tryAnotherNumber: 'Not quite! Tap "Show Visual Hint" and count together.',
+      nextProblem: 'Next Problem',
     },
   },
   kn: {
-    header: {
-      brand: 'VidyaSetu',
-      subtitle: '/ ಡಿಜಿಟಲ್ ತರಗತಿ',
-      offlineMode: '• ಆಫ್‌ಲೈನ್ ಮೋಡ್',
-      syncedMode: '• ಸಿಂಕ್ ಆಗಿದೆ',
-      syncedToast: 'ಶಾಲಾ ಸರ್ವರ್‌ನೊಂದಿಗೆ ಸಿಂಕ್ ಆಗಿದೆ',
-      languageLabel: 'ಭಾಷೆ',
-      toggleTheme: 'ಥೀಮ್ ಬದಲಿಸಿ',
-      homeAriaLabel: 'ವಿದ್ಯಾರ್ಥಿ ಕಲಿಕಾ ಪುಟಕ್ಕೆ ಹೋಗಿ',
+    langName: 'ಕನ್ನಡ',
+    shortCode: 'ಕ',
+    speechLocale: 'kn-IN',
+    status: {
+      synced: 'ಸಿಂಕ್ ಆಗಿದೆ',
+      offline: 'ಆಫ್‌ಲೈನ್ ಮೋಡ್',
+      lightMode: 'ಬೆಳಕು',
+      darkMode: 'ಕತ್ತಲೆ',
     },
-    demoStrip: {
-      label: 'ಡೆಮೊ ನೋಟ',
-      roles: {
-        student: 'ವಿದ್ಯಾರ್ಥಿ',
-        teacher: 'ಶಿಕ್ಷಕರು',
-        admin: 'ಶಾಲಾ ಅಡ್ಮಿನ್',
-        officer: 'ಶಿಕ್ಷಣಾಧಿಕಾರಿ',
-      },
-      mobileRoles: {
-        student: ['ವಿದ್ಯಾರ್ಥಿ'],
-        teacher: ['ಶಿಕ್ಷಕರು'],
-        admin: ['ಶಾಲಾ', 'ಅಡ್ಮಿನ್'],
-        officer: ['ಶಿಕ್ಷಣ', 'ಅಧಿಕಾರಿ'],
-      },
+    roles: {
+      label: 'ಪಾತ್ರ',
+      student: 'ವಿದ್ಯಾರ್ಥಿ',
+      teacher: 'ಶಿಕ್ಷಕರು',
+      schoolAdmin: 'ಶಾಲಾ ಮುಖ್ಯಸ್ಥರು',
+      educationOfficer: 'ಶಿಕ್ಷಣಾಧಿಕಾರಿ',
     },
-    bottomNav: {
+    nav: {
       learn: 'ಕಲಿಕೆ',
       activities: 'ಚಟುವಟಿಕೆ',
-      vault: 'ಉಳಿಸಿದ್ದು',
-      qa: 'ಪ್ರಶ್ನೆಗಳು',
+      vault: 'ಆಫ್‌ಲೈನ್',
+      qa: 'ಪ್ರಶ್ನೋತ್ತರ',
+      upload: 'ಅಪ್‌ಲೋಡ್',
+      admin: 'ಆಡಳಿತ',
     },
-    footer: {
-      tagline: 'ವಿದ್ಯಾಸೇತು · ತರಗತಿ 1–5 ಆಫ್‌ಲೈನ್ ಡಿಜಿಟಲ್ ತರಗತಿ',
-      resetDemo: 'ಡೆಮೊ ಡೇಟಾ ಮರುಹೊಂದಿಸಿ',
+    gamification: {
+      starsEarned: 'ಗಳಿಸಿದ ನಕ್ಷತ್ರಗಳು',
+      dayStreak: 'ದಿನದ ಸರಣಿ',
+      continueLearning: 'ಕಲಿಕೆ ಮುಂದುವರಿಸಿ',
+      resumeLesson: 'ಪಾಠ ಮುಂದುವರಿಸಿ',
+      startFirstLesson: 'ಕಲಿಯಲು ಕೆಳಗಿನ ಪಾಠವನ್ನು ಆರಿಸಿ!',
     },
-    home: {
-      eyebrow: 'ನಿಮ್ಮ ಕಲಿಕಾ ಸ್ಥಳ',
-      title: 'ಕಲಿಯಲು ಸಿದ್ಧವೇ?',
-      subtitle: 'ತರಗತಿಯನ್ನು ಆರಿಸಿ, ಪಾಠವನ್ನು ನೋಡಿ.',
-      starsSuffix: 'ನಕ್ಷತ್ರಗಳು',
-      streakSuffix: 'ದಿನಗಳ ಸರಣಿ',
-      continueEyebrow: 'ಕಲಿಕೆಯನ್ನು ಮುಂದುವರಿಸಿ',
-      continueButton: 'ಪಾಠ ತೆರೆಯಿರಿ',
-      chooseClass: 'ತರಗತಿ ಆರಿಸಿ',
-      classes: {
-        'Class 1': 'ತರಗತಿ 1',
-        'Class 2': 'ತರಗತಿ 2',
-        'Class 3': 'ತರಗತಿ 3',
-        'Class 4': 'ತರಗತಿ 4',
-        'Class 5': 'ತರಗತಿ 5',
-      },
-      filterTitle: 'ಪಾಠದ ಭಾಷೆ ಮತ್ತು ಗಾತ್ರ',
-      filterAll: 'ಎಲ್ಲಾ',
-      filterSmallest: 'ಚಿಕ್ಕದು (<100 KB)',
-      exploreSubjects: 'ವಿಷಯಗಳನ್ನು ನೋಡಿ',
-      lessonsWord: 'ಪಾಠಗಳು',
-      matchingLessonsHeading: 'ಹೊಂದಾಣಿಕೆ ಪಾಠಗಳು',
-      clearFilters: 'ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ',
-      subjects: {
-        Mathematics: 'ಗಣಿತ',
-        EVS: 'ಪರಿಸರ ಅಧ್ಯಯನ',
-        English: 'ಇಂಗ್ಲಿಷ್',
-        Kannada: 'ಕನ್ನಡ',
-        Hindi: 'ಹಿಂದಿ',
-      },
+    hero: {
+      title: 'ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಕಲಿಯಿರಿ ಮತ್ತು ಆಡಿ',
+      subtitle: '1 ರಿಂದ 5ನೇ ತರಗತಿಯ ಪಾಠಗಳು ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಹಿಂದಿಯಲ್ಲಿ.',
+      searchPlaceholder: 'ಸಂಖ್ಯೆಗಳು, ಸಸ್ಯಗಳು, ಕಥೆಗಳು ಹುಡುಕಿ...',
+      chooseClass: 'ನಿಮ್ಮ ತರಗತಿ ಆರಿಸಿ',
+      chooseSubject: 'ವಿಷಯವನ್ನು ಆರಿಸಿ',
+      allClasses: 'ಎಲ್ಲಾ (1–5)',
+      allSubjects: 'ಎಲ್ಲಾ ವಿಷಯಗಳು',
+      allLanguages: 'ಎಲ್ಲಾ ಭಾಷೆಗಳು',
+      smallestBadge: 'ಚಿಕ್ಕ ಫೈಲ್ (<100 KB)',
     },
-    lessonList: {
-      backToLearn: 'ಕಲಿಕೆ',
-      sampleLessonsSuffix: 'ಮಾದರಿ ಪಾಠಗಳು',
-      allClassesLabel: 'ಎಲ್ಲಾ ತರಗತಿಗಳು',
-      title: 'ಪಾಠವನ್ನು ಹುಡುಕಿ',
-      subtitle: 'ತೆರೆಯಲು, ಕೇಳಲು ಅಥವಾ ಉಳಿಸಲು ಚಿಕ್ಕ ಪಾಠವನ್ನು ಆರಿಸಿ.',
+    classes: {
+      'Class 1': 'ತರಗತಿ 1',
+      'Class 2': 'ತರಗತಿ 2',
+      'Class 3': 'ತರಗತಿ 3',
+      'Class 4': 'ತರಗತಿ 4',
+      'Class 5': 'ತರಗತಿ 5',
+    },
+    subjects: {
+      Mathematics: 'ಗಣಿತ',
+      EVS: 'ಪರಿಸರ ಅಧ್ಯಯನ',
+      English: 'ಇಂಗ್ಲಿಷ್',
+      Kannada: 'ಕನ್ನಡ',
+      Hindi: 'ಹಿಂದಿ',
+    },
+    sections: {
+      lessonsList: 'ಪ್ರಾಥಮಿಕ ಪಾಠಗಳು',
+      offlineVaultTitle: 'ನನ್ನ ಆಫ್‌ಲೈನ್ ಸಂಗ್ರಹ',
+      offlineVaultSubtitle: 'ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ ಯಾವಾಗ ಬೇಕಾದರೂ ಓದಬಹುದು.',
+      offlineEmpty: 'ಇನ್ನೂ ಯಾವುದೇ ಪಾಠ ಉಳಿಸಿಲ್ಲ. ಪಾಠದ ಮೇಲೆ "ಆಫ್‌ಲೈನ್ ಉಳಿಸಿ" ಒತ್ತಿ.',
+      collections: 'ಶಿಕ್ಷಕರ ಪಾಠ ಗುಚ್ಛಗಳು',
+    },
+    actions: {
       openLesson: 'ಪಾಠ ತೆರೆಯಿರಿ',
-      teacherPick: 'ಶಿಕ್ಷಕರ ಆಯ್ಕೆ',
-      emptyState: 'ಈ ಆಯ್ಕೆಗೆ ಪಾಠಗಳು ಕಂಡುಬಂದಿಲ್ಲ.',
-      resetFilter: 'ಎಲ್ಲಾ ಪಾಠ ತೋರಿಸಿ',
-    },
-    reader: {
-      closeReader: 'ಪಾಠ ಮುಚ್ಚಿ',
-      savedCopyTag: 'ಉಳಿಸಿದ ಪ್ರತಿ',
-      onlineCopyTag: 'ಸ್ಥಳೀಯ ಪ್ಯಾಕ್',
-      listen: 'ಕೇಳಿ',
-      stop: 'ನಿಲ್ಲಿಸಿ',
       saveOffline: 'ಆಫ್‌ಲೈನ್ ಉಳಿಸಿ',
       savedOffline: 'ಉಳಿಸಲಾಗಿದೆ',
-      downloadHtml: 'HTML <30 KB',
-      printQrCard: 'QR ಕಾರ್ಡ್ ಮುದ್ರಿಸಿ',
-      audioCaption: 'ಧ್ವನಿಗಾಗಿ ಸಾಧನದಲ್ಲಿ ವಾಯ್ಸ್ ಇರಬೇಕು.',
-      voiceMissingNote: 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಪ್ರಾದೇಶಿಕ ಧ್ವನಿ ಇಲ್ಲ — ಓದುವ ಪಠ್ಯವನ್ನು ಹೈಲೈಟ್ ಮಾಡಲಾಗಿದೆ.',
-      downloadedPrefix: 'ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ:',
-      fontSizeAria: 'ಅಕ್ಷರದ ಗಾತ್ರ',
-      stepLabel: 'ಹಂತ',
-      quizTitle: 'ಚಿಕ್ಕ ರಸಪ್ರಶ್ನೆ',
-      questionOf: 'ರಲ್ಲಿ',
-      helperTap: 'ಒಂದು ಉತ್ತರವನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಬಹುದು.',
-      tryAgainPrompt: 'ಸರಿಯಾಗಿಲ್ಲ. ಚಿತ್ರವನ್ನು ನೋಡಿ ಬೇರೆ ಉತ್ತರ ಪ್ರಯತ್ನಿಸಿ.',
-      earnedTitle: 'ಒಂದು ನಕ್ಷತ್ರ ಲಭಿಸಿದೆ!',
-      backToLearnBtn: 'ಕಲಿಕೆಗೆ ಹಿಂತಿರುಗಿ',
+      downloadHtml: 'ಡೌನ್‌ಲೋಡ್ (<30 KB)',
+      qrCard: 'QR ಕಾರ್ಡ್',
+      listen: 'ಕೇಳಿ',
+      stopListening: 'ನಿಲ್ಲಿಸಿ',
+      uploadLesson: 'ಪಾಠ ಸೇರಿಸಿ',
+      askDoubt: 'ಪ್ರಶ್ನೆ ಕೇಳಿ',
+      shareTip: 'ಶಿಕ್ಷಕರ ಸಲಹೆ',
+      report: 'ವರದಿ',
+      account: 'ಖಾತೆ',
+      clearFilters: 'ಫಿಲ್ಟರ್ ತೆರವು',
+      selfCheckQuiz: 'ಸ್ವಯಂ ಪರೀಕ್ಷೆ',
     },
     activities: {
-      hubEyebrowPrefix: 'ಅಭ್ಯಾಸ',
-      hubTitle: 'ಮಾಡಿ ಕಲಿಯಿರಿ',
-      hubSubtitle: 'ಎರಡು ಚಿಕ್ಕ ಆಟಗಳು. ಡೌನ್‌ಲೋಡ್ ಬೇಕಿಲ್ಲ.',
-      startBtn: 'ಪ್ರಾರಂಭಿಸಿ',
-      tapMatchCardTitle: 'ಜೋಡಿಸಿ ಆಟ',
-      tapMatchCardDesc: 'ಪ್ರತಿ ಹಣ್ಣಿಗೆ ಸರಿಯಾದ ಪದವನ್ನು ಹುಡುಕಿ.',
-      mathLabCardTitle: 'ದೃಶ್ಯ ಗಣಿತ ಲ್ಯಾಬ್',
-      mathLabCardDesc: 'ಮಾವಿನ ಹಣ್ಣು ಎಣಿಸಿ ಸಂಖ್ಯೆ ಆರಿಸಿ.',
-      backToActivities: 'ಚಟುವಟಿಕೆ',
-      wordGameEyebrowPrefix: 'ಪದ ಆಟ',
-      tapMatchTitle: 'ಜೋಡಿಸಿ ಆಟ',
-      tapMatchSubtitleKn: 'ಚಿತ್ರವನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ, ನಂತರ ಅದರ ಕನ್ನಡ ಪದ ಟ್ಯಾಪ್ ಮಾಡಿ.',
-      tapMatchSubtitleHi: 'ಚಿತ್ರವನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ, ನಂತರ ಅದರ ಹಿಂದಿ ಪದ ಟ್ಯಾಪ್ ಮಾಡಿ.',
-      matchedOf: '/ 3 ಜೋಡಿಸಲಾಗಿದೆ',
-      roundLabel: 'ಸುತ್ತು',
-      roundTitles: {
-        fruits: 'ಹಣ್ಣುಗಳು',
-        animals: 'ಪ್ರಾಣಿಗಳು',
-        shapes: 'ಆಕಾರಗಳು',
-      },
-      picturesCol: 'ಚಿತ್ರಗಳು',
-      wordsColKn: 'ಪದಗಳು · ಕನ್ನಡ',
-      wordsColHi: 'ಪದಗಳು · हिन्दी',
-      listenBtn: 'ಕೇಳಿ',
-      stopBtn: 'ನಿಲ್ಲಿಸಿ',
-      initialBanner: 'ಆಯ್ಕೆ ಮಾಡುವ ಮೊದಲು ಯಾವುದೇ ಚಿತ್ರವನ್ನು ಕೇಳಿ.',
-      selectedPromptPrefix: 'ಆಯ್ಕೆಯಾಗಿದೆ — ಈಗ',
-      selectedPromptMidKn: 'ಕನ್ನಡ ಪದ ಟ್ಯಾಪ್ ಮಾಡಿ:',
-      selectedPromptMidHi: 'ಹಿಂದಿ ಪದ ಟ್ಯಾಪ್ ಮಾಡಿ:',
-      wrongBannerPrefix: 'ಸರಿಯಾಗಿಲ್ಲ — ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
-      wrongTryAgain: 'ಈ ಚಿತ್ರಕ್ಕೆ ಸರಿಯಾದ ಪದ ಹುಡುಕಿ:',
-      tryAgainBtn: 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
-      starBannerPrefix: 'ನೀವು ನಕ್ಷತ್ರ ಗೆದ್ದಿದ್ದೀರಿ!',
-      goodMatchPrefix: 'ಸರಿ ಜೋಡಿ!',
-      meansLabel: 'ಎಂದರೆ',
-      nextRoundBtn: 'ಮುಂದಿನ ಸುತ್ತು ಆಡಿ',
-      moreActivitiesBtn: 'ಇನ್ನಷ್ಟು ಚಟುವಟಿಕೆಗಳು',
-      playAgainBtn: 'ಮತ್ತೆ ಆಡಿ',
-      mathEyebrowPrefix: 'ಗಣಿತ ಲ್ಯಾಬ್',
-      mathProblemOf: 'ಲೆಕ್ಕ',
-      chooseAnswerLabel: 'ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಆರಿಸಿ',
-      showHintBtn: 'ದೃಶ್ಯ ಸುಳಿವು ತೋರಿಸಿ',
-      hideHintBtn: 'ಸುಳಿವು ಮರೆಮಾಡಿ',
-      hintTitle: 'ಒಂದೊಂದಾಗಿ ಎಣಿಸಿ',
-      mathWrongFeedback: 'ಸರಿಯಾಗಿಲ್ಲ — ಸುಳಿವು ನೋಡಿ ಅಥವಾ ಬೇರೆ ಸಂಖ್ಯೆ ಪ್ರಯತ್ನಿಸಿ.',
-      mathSuccessTitle: 'ನೀವು ನಕ್ಷತ್ರ ಗೆದ್ದಿದ್ದೀರಿ!',
-      nextProblemBtn: 'ಮುಂದಿನ ಲೆಕ್ಕ',
-    },
-    vault: {
-      eyebrow: 'ಈ ಸಾಧನದಲ್ಲಿ',
-      title: 'ಆಫ್‌ಲೈನ್ ವಾಲ್ಟ್',
-      subtitle: 'ಉಳಿಸಿದ ಪಾಠಗಳು ಮೊಬೈಲ್ ಡೇಟಾ ಇಲ್ಲದೆ ಕೆಲಸ ಮಾಡುತ್ತವೆ.',
-      bannerSaved: 'ಉಳಿಸಿದ ಪಾಠಗಳು',
-      bannerSizeSuffix: 'ಈ ಸಾಧನದಲ್ಲಿ',
-      openSaved: 'ಉಳಿಸಿದ ಪಾಠ ತೆರೆಯಿರಿ',
-      removeSaved: 'ತೆಗೆಯಿರಿ',
-      emptyTitle: 'ಇನ್ನೂ ಉಳಿಸಿದ ಪಾಠಗಳಿಲ್ಲ',
-      emptyBody: 'ಡೇಟಾ ಇಲ್ಲದೆ ಓದಲು ಯಾವುದೇ ಪಾಠದಲ್ಲಿ "ಆಫ್‌ಲೈನ್ ಉಳಿಸಿ" ಒತ್ತಿರಿ.',
-    },
-    qa: {
-      eyebrow: 'ತರಗತಿ ಸಹಾಯ',
-      title: 'ಪ್ರಶ್ನೆ ಕೇಳಿ',
-      subtitle: 'ಪ್ರಶ್ನೆಗಳನ್ನು ನಿಮ್ಮ ತರಗತಿ ಮತ್ತು ಶಿಕ್ಷಕರೊಂದಿಗೆ ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.',
-      offlineNotice: 'ಆಫ್‌ಲೈನ್ ಮೋಡ್ · ಹೊಸ ಪ್ರಶ್ನೆಗಳು ಶಾಲೆಯ Wi-Fi ಗಾಗಿ ಕಾಯುತ್ತವೆ.',
-      syncedNotice: 'ಸಿಂಕ್ ಆಗಿದೆ · ಹೊಸ ಪ್ರಶ್ನೆಗಳನ್ನು ಶಿಕ್ಷಕರಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.',
-      statusAnswered: 'ಶಿಕ್ಷಕರು ಉತ್ತರಿಸಿದ್ದಾರೆ',
-      statusWaiting: 'ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ',
-      statusQueued: 'ಆಫ್‌ಲೈನ್ ಸರತಿಯಲ್ಲಿದೆ',
-      yourQuestionHeading: 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ',
-      placeholder: 'ನೀವು ಏನು ಕೇಳಲು ಬಯಸುತ್ತೀರಿ?',
-      saveQuestion: 'ಪ್ರಶ್ನೆ ಉಳಿಸಿ',
-      teacherAnswerLabel: 'ಶಿಕ್ಷಕರ ಉತ್ತರ',
-    },
-    teacher: {
-      eyebrow: 'ಶಿಕ್ಷಕರ ಕಾರ್ಯಸ್ಥಳ',
-      title: 'ಪಾಠ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
-      subtitle: 'ನಿಮ್ಮ ತರಗತಿಗಾಗಿ ಚಿಕ್ಕ ಪಾಠವನ್ನು ರಚಿಸಿ.',
-      steps: ['01 ಪಠ್ಯಕ್ರಮ ಮತ್ತು ಭಾಷೆ', '02 ಫೈಲ್ ಮತ್ತು ಚಟುವಟಿಕೆ', '03 SVG ಪೂರ್ವವೀಕ್ಷಣೆ'],
-      gradeLabel: 'ತರಗತಿ',
-      subjectLabel: 'ವಿಷಯ',
-      titleLabel: 'ಪಾಠದ ಶೀರ್ಷಿಕೆ',
-      titleRequiredError: 'ಮುಂದುವರಿಯಲು ದಯವಿಟ್ಟು ಪಾಠದ ಶೀರ್ಷಿಕೆಯನ್ನು ನಮೂದಿಸಿ.',
-      languageLabel: 'ಪಾಠದ ಭಾಷೆ',
-      nextStep: 'ಮುಂದಿನ ಹಂತ',
-      backStep: 'ಹಿಂದೆ',
-      fileLimitText: 'ಮಿತಿ: 5 MB ಗಿಂತ ಕಡಿಮೆ',
-      safeBadge: '2G/3G ಸುರಕ್ಷಿತ',
-      largeBadge: '5 MB ಒಳಗೆ',
-      replaceFile: 'ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ',
-      useSampleFile: 'ಮಾದರಿ ಫೈಲ್ ಬಳಸಿ',
-      fileTooLargeError: 'ಫೈಲ್ 5 MB ಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ. 5 MB ಗಿಂತ ಚಿಕ್ಕ ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.',
-      activityTypeLabel: 'ಚಟುವಟಿಕೆ ವಿಧ',
-      activityTypes: {
-        counting: 'ದೃಶ್ಯ ಎಣಿಕೆ',
-        match: 'ಜೋಡಿಸಿ ಆಟ',
-        reading: 'ಓದುವ ಪಾಠ',
-      },
-      promptLabel: 'ಪ್ರಶ್ನೆ / ಸೂಚನೆ',
-      lessonTextLabel: 'ಪಾಠದ ವಿವರ',
-      correctAnswerLabel: 'ಸರಿ ಉತ್ತರ',
-      previewEyebrow: 'ಸ್ವಯಂ-SVG ಪೂರ್ವವೀಕ್ಷಣೆ',
-      offlineSubmitNotice: 'ಈಗ ಆಫ್‌ಲೈನ್. ಸಿಂಕ್ ಆದ ನಂತರ ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.',
-      syncedSubmitNotice: 'ಸಂಪರ್ಕದಲ್ಲಿದೆ. ಶಾಲಾ ಅಡ್ಮಿನ್ ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.',
-      submitUpload: 'ಅಪ್‌ಲೋಡ್ ಸಲ್ಲಿಸಿ',
-      confirmQueuedTitle: 'ಅಪ್‌ಲೋಡ್ ಸರತಿಯಲ್ಲಿದೆ — ನಿಮ್ಮ ಕರಡು ಈ ಸಾಧನದಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿದೆ.',
-      confirmSyncedTitle: 'ಅಪ್‌ಲೋಡ್ ಕಳುಹಿಸಲಾಗಿದೆ — ಶಾಲಾ ಅಡ್ಮಿನ್ ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿದೆ.',
-      confirmQueuedBadge: 'ಶಾಲೆಯ Wi-Fi ಗಾಗಿ ಕಾಯುತ್ತಿದೆ',
-      confirmSyncedBadge: 'ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ',
-      startAnother: 'ಮತ್ತೊಂದು ಅಪ್‌ಲೋಡ್ ಪ್ರಾರಂಭಿಸಿ',
-    },
-    admin: {
-      eyebrow: 'ಶಾಲಾ ಅಡ್ಮಿನ್ / ಪರಿಶೀಲನೆ',
-      title: 'ಬಾಕಿ ಇರುವ ಅಪ್‌ಲೋಡ್‌ಗಳು',
-      subtitle: 'ವಿದ್ಯಾರ್ಥಿಗಳು ನೋಡುವ ಮೊದಲು ಶಿಕ್ಷಕರ ಪಾಠಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
-      pendingLabel: 'ಬಾಕಿ ಇವೆ',
-      showingQueueLabel: 'ಕೊನೆಯ ಸಿಂಕ್ ಸರತಿ ತೋರಿಸುತ್ತಿದೆ',
-      offlineNotice: 'ಆಫ್‌ಲೈನ್ ಮೋಡ್ · Wi-Fi ಸಿಂಕ್ ಆಗುವವರೆಗೆ ನಿರ್ಧಾರಗಳು ಸರತಿಯಲ್ಲಿರುತ್ತವೆ.',
-      teacherPick: 'ಶಿಕ್ಷಕರ ಆಯ್ಕೆ',
-      approve: 'ಅನುಮೋದಿಸಿ',
-      reject: 'ತಿರಸ್ಕರಿಸಿ',
-      approvalQueued: 'ಅನುಮೋದನೆ ಸರತಿಯಲ್ಲಿದೆ',
-      rejectionQueued: 'ತಿರಸ್ಕಾರ ಸರತಿಯಲ್ಲಿದೆ',
-      queuedOfflineBadge: 'ಶಿಕ್ಷಕರಿಂದ ಸರತಿಯಲ್ಲಿದೆ',
-      pendingReviewBadge: 'ಪರಿಶೀಲನೆಗೆ ಬಾಕಿ',
-      footerNote: 'ಪರಿಶೀಲನೆಗಳು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಸಂಗ್ರಹವಾಗಿ ಶಾಲೆ ಮರುಸಂಪರ್ಕಿಸಿದಾಗ ಕಳುಹಿಸಲ್ಪಡುತ್ತವೆ.',
-      emptyQueue: 'ಎಲ್ಲಾ ಅಪ್‌ಲೋಡ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗಿದೆ.',
-    },
-    officer: {
-      eyebrow: 'ಶಿಕ್ಷಣಾಧಿಕಾರಿ / ಕ್ಲಸ್ಟರ್ ನೋಟ',
-      title: 'ಕಲಿಕಾ ಅವಲೋಕನ',
-      subtitle: '12 ಶಾಲೆಗಳ ಚಟುವಟಿಕೆ ಮತ್ತು ಭಾಷಾ ಪ್ರವೃತ್ತಿಗಳು.',
-      kpiLearners: 'ಸಕ್ರಿಯ ಕಲಿಕಾರ್ಥಿಗಳು',
-      kpiCompletion: 'ಪೂರ್ಣಗೊಳಿಸುವಿಕೆ',
-      kpiSchools: 'ಸಿಂಕ್ ಆದ ಶಾಲೆಗಳು',
-      completionTitle: 'ಚಟುವಟಿಕೆ ಪೂರ್ಣಗೊಳಿಸುವಿಕೆ',
-      completionSub: 'ಪೂರ್ಣಗೊಂಡ ಚಟುವಟಿಕೆಗಳು ÷ ಪ್ರಾರಂಭಿಸಿದವು',
-      languageUsageTitle: 'ಪಾಠ ಭಾಷಾ ಬಳಕೆ',
-      languageUsageSub: 'ತೆರೆದ ಪಾಠಗಳ ಪಾಲು',
-      footerNote: 'ಮಾದರಿ ದತ್ತಾಂಶ 1–7 ಜುಲೈ · ಪಾಠ ಪೂರ್ಣಗೊಂಡಂತೆ ನೇರ ಅಪ್‌ಡೇಟ್',
-    },
-    qr: {
-      backToLesson: 'ಪಾಠಕ್ಕೆ ಹಿಂತಿರುಗಿ',
-      printCard: 'ಕಾರ್ಡ್ ಮುದ್ರಿಸಿ',
-      eyebrow: 'ವಿದ್ಯಾಸೇತು / ತರಗತಿ ಸೂಚನಾ ಫಲಕ',
-      instruction: 'ಶಾಲಾ Wi-Fi ನಲ್ಲಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ — ಮೊಬೈಲ್ ಡೇಟಾ ಬೇಕಿಲ್ಲ',
-      caption: 'ಡೆಮೊ ವಿಳಾಸ · ಶಾಲೆಯ ಸ್ಥಳೀಯ ಪಾಠ ಸರ್ವರ್ ಅಗತ್ಯವಿದೆ.',
-    },
-    contentLanguages: {
-      en: 'English',
-      kn: 'ಕನ್ನಡ',
-      hi: 'हिन्दी',
+      title: 'ಕಲಿಕಾ ಚಟುವಟಿಕೆಗಳು',
+      subtitle: 'ಪದ ಮತ್ತು ಸಂಖ್ಯೆಗಳನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ ಕಲಿಯಿರಿ — ನಕ್ಷತ್ರ ಗಳಿಸಿ!',
+      matchTab: 'ಜೋಡಿಸಿ ಕಲಿಯಿರಿ',
+      mathTab: 'ಗಣಿತ ಪ್ರಯೋಗಾಲಯ',
+      matchInstruction: '1. ಎಡಭಾಗದ ಚಿತ್ರ ಒತ್ತಿ (ಅಥವಾ ಕೇಳಿ). 2. ಬಲಭಾಗದ ಸರಿಯಾದ ಪದ ಒತ್ತಿ.',
+      listenWord: 'ಕೇಳಿ',
+      matchedGreat: 'ಅದ್ಭುತ! +2 ನಕ್ಷತ್ರಗಳು',
+      tryAgainHint: 'ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ! ಪದವನ್ನು ಗಮನಿಸಿ.',
+      nextRound: 'ಮುಂದಿನ ಆಟ',
+      mathInstruction: 'ಚೌಕಗಳನ್ನು ಎಣಿಸಿ ಅಥವಾ ಸಂಖ್ಯಾರೇಖೆಯ ಮೇಲೆ ಜಿಗಿದು ಉತ್ತರ ಒತ್ತಿ!',
+      showVisualHint: 'ಚಿತ್ರ ಸುಳಿವು ತೋರಿಸಿ',
+      hideVisualHint: 'ಸುಳಿವು ಮುಚ್ಚಿ',
+      correctAnswer: 'ಸರಿಯಾದ ಉತ್ತರ! +3 ನಕ್ಷತ್ರಗಳು',
+      tryAnotherNumber: 'ಮತ್ತೆ ಎಣಿಸಿ! "ಚಿತ್ರ ಸುಳಿವು ತೋರಿಸಿ" ಒತ್ತಿ.',
+      nextProblem: 'ಮುಂದಿನ ಲೆಕ್ಕ',
     },
   },
   hi: {
-    header: {
-      brand: 'VidyaSetu',
-      subtitle: '/ डिजिटल कक्षा',
-      offlineMode: '• ऑफ़लाइन मोड',
-      syncedMode: '• सिंक हो गया',
-      syncedToast: 'स्कूल सर्वर के साथ सिंक हो गया',
-      languageLabel: 'भाषा',
-      toggleTheme: 'थीम बदलें',
-      homeAriaLabel: 'छात्र सीखें होम पर जाएँ',
+    langName: 'हिन्दी',
+    shortCode: 'हि',
+    speechLocale: 'hi-IN',
+    status: {
+      synced: 'सिंक है',
+      offline: 'ऑफ़लाइन मोड',
+      lightMode: 'दिन',
+      darkMode: 'रात',
     },
-    demoStrip: {
-      label: 'डेमो दृश्य',
-      roles: {
-        student: 'छात्र',
-        teacher: 'शिक्षक',
-        admin: 'स्कूल एडमिन',
-        officer: 'शिक्षा अधिकारी',
-      },
-      mobileRoles: {
-        student: ['छात्र'],
-        teacher: ['शिक्षक'],
-        admin: ['स्कूल', 'एडमिन'],
-        officer: ['शिक्षा', 'अधिकारी'],
-      },
+    roles: {
+      label: 'भूमिका',
+      student: 'विद्यार्थी',
+      teacher: 'शिक्षक',
+      schoolAdmin: 'प्रधानाध्यापक',
+      educationOfficer: 'शिक्षा अधिकारी',
     },
-    bottomNav: {
-      learn: 'सीखें',
-      activities: 'गतिविधियाँ',
+    nav: {
+      learn: 'पढ़ें',
+      activities: 'गतिविधि',
       vault: 'ऑफ़लाइन',
-      qa: 'सवाल',
+      qa: 'सवाल-जवाब',
+      upload: 'अपलोड',
+      admin: 'प्रशासन',
     },
-    footer: {
-      tagline: 'विद्यासेतु · कक्षा 1–5 ऑफ़लाइन डिजिटल कक्षा',
-      resetDemo: 'डेमो डेटा रीसेट करें',
+    gamification: {
+      starsEarned: 'अर्जित सितारे',
+      dayStreak: 'दिन की लय',
+      continueLearning: 'पढ़ाई जारी रखें',
+      resumeLesson: 'पाठ जारी रखें',
+      startFirstLesson: 'शुरू करने के लिए नीचे से पाठ चुनें!',
     },
-    home: {
-      eyebrow: 'आपकी कक्षा',
-      title: 'सीखने के लिए तैयार ?',
-      subtitle: 'कक्षा चुनें और पाठ देखें।',
-      starsSuffix: 'सितारे',
-      streakSuffix: 'दिन की लड़ी',
-      continueEyebrow: 'सीखना जारी रखें',
-      continueButton: 'पाठ खोलें',
+    hero: {
+      title: 'ऑफ़लाइन सीखें, खेलें और पढ़ें',
+      subtitle: 'कक्षा 1 से 5 के प्राथमिक पाठ हिन्दी, कन्नड़ और अंग्रेज़ी में।',
+      searchPlaceholder: 'गिनती, पौधे, कहानी, वर्णमाला खोजें...',
       chooseClass: 'अपनी कक्षा चुनें',
-      classes: {
-        'Class 1': 'कक्षा 1',
-        'Class 2': 'कक्षा 2',
-        'Class 3': 'कक्षा 3',
-        'Class 4': 'कक्षा 4',
-        'Class 5': 'कक्षा 5',
-      },
-      filterTitle: 'पाठ की भाषा और आकार',
-      filterAll: 'सभी',
-      filterSmallest: 'सबसे छोटा (<100 KB)',
-      exploreSubjects: 'विषय देखें',
-      lessonsWord: 'पाठ',
-      matchingLessonsHeading: 'मिलते-जुलते पाठ',
-      clearFilters: 'फ़िल्टर हटाएँ',
-      subjects: {
-        Mathematics: 'गणित',
-        EVS: 'पर्यावरण अध्ययन',
-        English: 'अंग्रेज़ी',
-        Kannada: 'कन्नड़',
-        Hindi: 'हिन्दी',
-      },
+      chooseSubject: 'विषय चुनें',
+      allClasses: 'सभी (1–5)',
+      allSubjects: 'सभी विषय',
+      allLanguages: 'सभी भाषाएँ',
+      smallestBadge: 'छोटी फ़ाइल (<100 KB)',
     },
-    lessonList: {
-      backToLearn: 'सीखें',
-      sampleLessonsSuffix: 'नमूना पाठ',
-      allClassesLabel: 'सभी कक्षाएँ',
-      title: 'पाठ खोजें',
-      subtitle: 'खोलने, सुनने या सहेजने के लिए एक छोटा पाठ चुनें।',
+    classes: {
+      'Class 1': 'कक्षा 1',
+      'Class 2': 'कक्षा 2',
+      'Class 3': 'कक्षा 3',
+      'Class 4': 'कक्षा 4',
+      'Class 5': 'कक्षा 5',
+    },
+    subjects: {
+      Mathematics: 'गणित',
+      EVS: 'पर्यावरण अध्ययन',
+      English: 'अंग्रेज़ी',
+      Kannada: 'कन्नड़',
+      Hindi: 'हिन्दी',
+    },
+    sections: {
+      lessonsList: 'प्राथमिक पाठ',
+      offlineVaultTitle: 'मेरा ऑफ़लाइन संग्रह',
+      offlineVaultSubtitle: 'फ़ोन में सहेजे गए पाठ — बिना इंटरनेट कभी भी पढ़ें।',
+      offlineEmpty: 'अभी कोई पाठ ऑफ़लाइन सहेजा नहीं गया है। किसी भी पाठ पर "ऑफ़लाइन सहेजें" दबाएँ।',
+      collections: 'शिक्षक अध्ययन पैक',
+    },
+    actions: {
       openLesson: 'पाठ खोलें',
-      teacherPick: 'शिक्षक पसंद',
-      emptyState: 'इस फ़िल्टर से कोई पाठ नहीं मिला।',
-      resetFilter: 'सभी पाठ दिखाएँ',
-    },
-    reader: {
-      closeReader: 'पाठ बंद करें',
-      savedCopyTag: 'सहेजी प्रति',
-      onlineCopyTag: 'स्थानीय पैक',
-      listen: 'सुनें',
-      stop: 'रोकें',
       saveOffline: 'ऑफ़लाइन सहेजें',
       savedOffline: 'सहेजा गया',
-      downloadHtml: 'HTML <30 KB',
-      printQrCard: 'QR कार्ड प्रिंट करें',
-      audioCaption: 'ऑडियो के लिए डिवाइस में आवाज़ होनी चाहिए।',
-      voiceMissingNote: 'इस ब्राउज़र में क्षेत्रीय आवाज़ नहीं है — पढ़ने का पाठ हाईलाइट किया गया है।',
-      downloadedPrefix: 'डाउनलोड हुआ:',
-      fontSizeAria: 'फ़ॉन्ट आकार',
-      stepLabel: 'चरण',
-      quizTitle: 'खुद जाँचें',
-      questionOf: 'में से',
-      helperTap: 'एक उत्तर टैप करें। आप फिर से कोशिश कर सकते हैं।',
-      tryAgainPrompt: 'सही नहीं है। चित्र देखें और दूसरा उत्तर चुनें।',
-      earnedTitle: 'एक सितारा मिला!',
-      backToLearnBtn: 'सीखें पर लौटें',
+      downloadHtml: 'डाउनलोड (<30 KB)',
+      qrCard: 'QR कार्ड',
+      listen: 'सुनें',
+      stopListening: 'रोकें',
+      uploadLesson: 'पाठ जोड़ें',
+      askDoubt: 'सवाल पूछें',
+      shareTip: 'शिक्षक सुझाव',
+      report: 'रिपोर्ट',
+      account: 'खाता',
+      clearFilters: 'फ़िल्टर हटाएँ',
+      selfCheckQuiz: 'स्व-जाँच प्रश्नोत्तरी',
     },
     activities: {
-      hubEyebrowPrefix: 'अभ्यास',
-      hubTitle: 'करके सीखें',
-      hubSubtitle: 'दो छोटे खेल। डाउनलोड की ज़रूरत नहीं।',
-      startBtn: 'शुरू करें',
-      tapMatchCardTitle: 'मिलान खेल',
-      tapMatchCardDesc: 'हर फल के लिए सही शब्द खोजें।',
-      mathLabCardTitle: 'दृश्य गणित लैब',
-      mathLabCardDesc: 'आम गिनें और सही संख्या चुनें।',
-      backToActivities: 'गतिविधियाँ',
-      wordGameEyebrowPrefix: 'शब्द खेल',
-      tapMatchTitle: 'मिलान खेल',
-      tapMatchSubtitleKn: 'पहले चित्र टैप करें, फिर उसका कन्नड़ शब्द चुनें।',
-      tapMatchSubtitleHi: 'पहले चित्र टैप करें, फिर उसका हिन्दी शब्द चुनें।',
-      matchedOf: '/ 3 मिलाए गए',
-      roundLabel: 'दौर',
-      roundTitles: {
-        fruits: 'फल',
-        animals: 'जानवर',
-        shapes: 'आकार',
-      },
-      picturesCol: 'चित्र',
-      wordsColKn: 'शब्द · ಕನ್ನಡ',
-      wordsColHi: 'शब्द · हिन्दी',
-      listenBtn: 'सुनें',
-      stopBtn: 'रोकें',
-      initialBanner: 'चुनने से पहले किसी भी चित्र को सुनें।',
-      selectedPromptPrefix: 'चुना गया — अब',
-      selectedPromptMidKn: 'कन्नड़ शब्द टैप करें:',
-      selectedPromptMidHi: 'हिन्दी शब्द टैप करें:',
-      wrongBannerPrefix: 'सही नहीं — फिर कोशिश करें।',
-      wrongTryAgain: 'इसके लिए सही शब्द खोजें:',
-      tryAgainBtn: 'फिर कोशिश करें',
-      starBannerPrefix: 'आपको एक सितारा मिला!',
-      goodMatchPrefix: 'बढ़िया मिलान!',
-      meansLabel: 'का अर्थ है',
-      nextRoundBtn: 'अगला दौर खेलें',
-      moreActivitiesBtn: 'अधिक गतिविधियाँ',
-      playAgainBtn: 'फिर से खेलें',
-      mathEyebrowPrefix: 'गणित लैब',
-      mathProblemOf: 'सवाल',
-      chooseAnswerLabel: 'अपना उत्तर चुनें',
-      showHintBtn: 'दृश्य संकेत दिखाएँ',
-      hideHintBtn: 'संकेत छुपाएँ',
-      hintTitle: 'एक-एक करके गिनें',
-      mathWrongFeedback: 'सही नहीं — संकेत देखें या दूसरी संख्या चुनें।',
-      mathSuccessTitle: 'आपको एक सितारा मिला!',
-      nextProblemBtn: 'अगला सवाल',
-    },
-    vault: {
-      eyebrow: 'इस डिवाइस पर',
-      title: 'ऑफ़लाइन वॉल्ट',
-      subtitle: 'सहेजे गए पाठ बिना मोबाइल डेटा के काम करते हैं।',
-      bannerSaved: 'सहेजे गए पाठ',
-      bannerSizeSuffix: 'इस डिवाइस पर',
-      openSaved: 'सहेजा पाठ खोलें',
-      removeSaved: 'हटाएँ',
-      emptyTitle: 'अभी कोई पाठ सहेजा नहीं गया',
-      emptyBody: 'बिना डेटा पढ़ने के लिए किसी भी पाठ में "ऑफ़लाइन सहेजें" दबाएँ।',
-    },
-    qa: {
-      eyebrow: 'कक्षा सहायता',
-      title: 'सवाल पूछें',
-      subtitle: 'सवाल केवल आपकी कक्षा और शिक्षक के साथ साझा किए जाते हैं।',
-      offlineNotice: 'ऑफ़लाइन मोड · नए सवाल स्कूल Wi-Fi का इंतज़ार करेंगे।',
-      syncedNotice: 'सिंक हो गया · नए सवाल आपके शिक्षक को भेज दिए गए।',
-      statusAnswered: 'शिक्षक ने उत्तर दिया',
-      statusWaiting: 'जवाब का इंतज़ार',
-      statusQueued: 'ऑफ़लाइन कतार में',
-      yourQuestionHeading: 'आपका सवाल',
-      placeholder: 'आप क्या पूछना चाहते हैं?',
-      saveQuestion: 'सवाल सहेजें',
-      teacherAnswerLabel: 'शिक्षक का उत्तर',
-    },
-    teacher: {
-      eyebrow: 'शिक्षक कार्यक्षेत्र',
-      title: 'पाठ अपलोड करें',
-      subtitle: 'अपनी कक्षा के लिए एक छोटा पाठ बनाएँ।',
-      steps: ['01 पाठ्यक्रम और भाषा', '02 फ़ाइल और सामग्री', '03 SVG पूर्वावलोकन'],
-      gradeLabel: 'कक्षा',
-      subjectLabel: 'विषय',
-      titleLabel: 'पाठ का शीर्षक',
-      titleRequiredError: 'आगे बढ़ने के लिए कृपया पाठ का शीर्षक लिखें।',
-      languageLabel: 'पाठ की भाषा',
-      nextStep: 'अगला चरण',
-      backStep: 'पीछे',
-      fileLimitText: 'सीमा: 5 MB से कम',
-      safeBadge: '2G/3G सुरक्षित',
-      largeBadge: '5 MB से कम',
-      replaceFile: 'फ़ाइल चुनें',
-      useSampleFile: 'नमूना फ़ाइल उपयोग करें',
-      fileTooLargeError: 'फ़ाइल 5 MB से बड़ी है। कृपया 5 MB से हल्की फ़ाइल चुनें।',
-      activityTypeLabel: 'गतिविधि प्रकार',
-      activityTypes: {
-        counting: 'दृश्य गिनती',
-        match: 'मिलान खेल',
-        reading: 'पठन पाठ',
-      },
-      promptLabel: 'प्रश्न / निर्देश',
-      lessonTextLabel: 'पाठ सामग्री',
-      correctAnswerLabel: 'सही उत्तर',
-      previewEyebrow: 'स्वतः SVG पूर्वावलोकन',
-      offlineSubmitNotice: 'अभी ऑफ़लाइन है। सिंक के बाद यह अपलोड समीक्षा के लिए जाएगा।',
-      syncedSubmitNotice: 'कनेक्टेड। सबमिट करने पर यह स्कूल एडमिन समीक्षा में जाएगा।',
-      submitUpload: 'अपलोड जमा करें',
-      confirmQueuedTitle: 'अपलोड कतारबद्ध — आपका ड्राफ़्ट इस डिवाइस पर सुरक्षित है।',
-      confirmSyncedTitle: 'अपलोड भेजा गया — स्कूल एडमिन समीक्षा की प्रतीक्षा में।',
-      confirmQueuedBadge: 'स्कूल Wi-Fi का इंतज़ार',
-      confirmSyncedBadge: 'समीक्षा के लिए लंबित',
-      startAnother: 'एक और अपलोड शुरू करें',
-    },
-    admin: {
-      eyebrow: 'स्कूल एडमिन / समीक्षा',
-      title: 'लंबित अपलोड',
-      subtitle: 'छात्रों को दिखने से पहले शिक्षक के पाठों की समीक्षा करें।',
-      pendingLabel: 'लंबित',
-      showingQueueLabel: 'अंतिम सिंक कतार दिखा रहा है',
-      offlineNotice: 'ऑफ़लाइन मोड · स्कूल Wi-Fi सिंक होने तक निर्णय कतार में रहेंगे।',
-      teacherPick: 'शिक्षक पसंद',
-      approve: 'स्वीकृत करें',
-      reject: 'अस्वीकार करें',
-      approvalQueued: 'स्वीकृति कतारबद्ध',
-      rejectionQueued: 'अस्वीकृति कतारबद्ध',
-      queuedOfflineBadge: 'शिक्षक से कतारबद्ध',
-      pendingReviewBadge: 'समीक्षा के लिए लंबित',
-      footerNote: 'समीक्षाएँ ऑफ़लाइन सहेजी जाती हैं और स्कूल के फिर से जुड़ने पर भेजी जाती हैं।',
-      emptyQueue: 'सभी अपलोड की समीक्षा हो चुकी है।',
-    },
-    officer: {
-      eyebrow: 'शिक्षा अधिकारी / क्लस्टर दृश्य',
-      title: 'सीखने का अवलोकन',
-      subtitle: '12 विद्यालयों में गतिविधि और भाषा के रुझान।',
-      kpiLearners: 'सक्रिय शिक्षार्थी',
-      kpiCompletion: 'पूर्णता',
-      kpiSchools: 'सिंक हुए विद्यालय',
-      completionTitle: 'गतिविधि पूर्णता',
-      completionSub: 'पूर्ण गतिविधियाँ ÷ शुरू गतिविधियाँ',
-      languageUsageTitle: 'पाठ भाषा उपयोग',
-      languageUsageSub: 'खोले गए पाठों का हिस्सा',
-      footerNote: 'नमूना डेटा 1–7 जुलाई · पाठ पूरा होने पर लाइव अपडेट',
-    },
-    qr: {
-      backToLesson: 'पाठ पर लौटें',
-      printCard: 'कार्ड प्रिंट करें',
-      eyebrow: 'विद्यासेतु / कक्षा सूचना पट्ट',
-      instruction: 'स्कूल Wi-Fi पर स्कैन करें — मोबाइल डेटा की ज़रूरत नहीं',
-      caption: 'डेमो पता · विद्यालय के स्थानीय पाठ सर्वर की आवश्यकता है।',
-    },
-    contentLanguages: {
-      en: 'English',
-      kn: 'ಕನ್ನಡ',
-      hi: 'हिन्दी',
+      title: 'रोचक शिक्षण गतिविधियाँ',
+      subtitle: 'छूकर शब्द और गिनती सीखें — ऑफ़लाइन सितारे जीतें!',
+      matchTab: 'शब्द मिलान',
+      mathTab: 'दृश्य गणित लैब',
+      matchInstruction: '1. बाईं ओर चित्र छुएँ (या सुनें)। 2. दाईं ओर सही शब्द छुएँ।',
+      listenWord: 'सुनें',
+      matchedGreat: 'शाबाश! +2 सितारे',
+      tryAgainHint: 'फिर से कोशिश करें! ध्यान से सुनें।',
+      nextRound: 'अगला सेट',
+      mathInstruction: 'ब्लॉक गिनें या संख्या रेखा पर कूदें और सही उत्तर छुएँ!',
+      showVisualHint: 'चित्र संकेत देखें',
+      hideVisualHint: 'संकेत छुपाएँ',
+      correctAnswer: 'बहुत बढ़िया! +3 सितारे',
+      tryAnotherNumber: 'दोबारा गिनें! "चित्र संकेत देखें" दबाएँ।',
+      nextProblem: 'अगला सवाल',
     },
   },
+};
+
+export const LANGUAGE_LABELS: Record<LanguageCode, string> = {
+  en: 'English',
+  kn: 'ಕನ್ನಡ',
+  hi: 'हिन्दी',
 };

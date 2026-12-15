@@ -1,29 +1,67 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VidyaSetu – Offline Primary Learning Platform (Classes 1–5)</title>
+    <meta
+      name="description"
+      content="Offline-first digital learning platform for rural primary government schools (Classes 1–5) in English, Kannada, and Hindi."
+    />
+    <meta name="theme-color" content="#F8FAFC" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="VidyaSetu" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VidyaSetu – Digital Classroom (Classes 1–5)</title>
-  <meta name="description"
-    content="Offline-first interactive digital learning platform for rural primary government schools (Classes 1–5) in English, Kannada, and Hindi." />
-  <meta name="theme-color" content="#064E3B" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="VidyaSetu" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet" />
-</head>
+    <!-- OpenGraph Social Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VidyaSetu" />
+    <meta property="og:title" content="VidyaSetu – Offline Primary Learning Platform (Classes 1–5)" />
+    <meta
+      property="og:description"
+      content="Offline-first digital learning platform for rural primary government schools (Classes 1–5) in English, Kannada, and Hindi."
+    />
 
-<body class="antialiased selection:bg-[#064E3B] selection:text-white">
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
-</body>
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="VidyaSetu – Offline Primary Learning Platform (Classes 1–5)" />
+    <meta
+      name="twitter:description"
+      content="Offline-first digital learning platform for rural primary government schools (Classes 1–5) in English, Kannada, and Hindi."
+    />
 
+    <!-- Multi-Script Typography: Noto Sans + Noto Sans Kannada + Noto Sans Devanagari + IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Schema.org Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "VidyaSetu – Offline Primary Learning Platform (Classes 1–5)",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "All",
+        "inLanguage": ["en", "kn", "hi"],
+        "isAccessibleForFree": true,
+        "description": "Offline-first digital learning platform for rural primary government schools (Classes 1–5) in English, Kannada, and Hindi.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F8FAFC] antialiased selection:bg-[#2563EB] selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

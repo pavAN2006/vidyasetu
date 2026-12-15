@@ -20,12 +20,12 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'VidyaSetu – Digital Classroom (Classes 1–5)',
+          name: 'VidyaSetu – Digital Library & Knowledge Community',
           short_name: 'VidyaSetu',
           description:
-            'Offline-first interactive digital learning platform for rural primary government schools (Classes 1–5) in English, Kannada, and Hindi.',
-          theme_color: '#064E3B',
-          background_color: '#F8FAFC',
+            'Low-bandwidth Digital Library and Q&A community for government school students and teachers.',
+          theme_color: '#0A0F1D',
+          background_color: '#0A0F1D',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -51,13 +51,29 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           runtimeCaching: [
             {
-              urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/i,
+              urlPattern: /\/api\/bootstrap.*/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'vidyasetu-api-cache',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 20,
+                  maxAgeSeconds: 60 * 60 * 24 * 14, // 14 days offline retention
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /\.(?:js|css|svg|png|ico|woff|woff2)$/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'vidyasetu-images-cache',
+                cacheName: 'vidyasetu-static-assets-cache',
                 expiration: {
                   maxEntries: 60,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
@@ -67,11 +83,24 @@ export default defineConfig(() => {
                 },
               },
             },
+            {
+              urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'vidyasetu-fonts-cache',
+                expiration: {
+                  maxEntries: 20,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
     ],
@@ -81,7 +110,7 @@ export default defineConfig(() => {
       },
     },
     server: {
-      hmr: process.env.DISABLE_HMR !== 'true',
+      hmr: false,
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };

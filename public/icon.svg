@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#064E3B" />
-  <path
-    d="M16 19h11a7 7 0 0 1 5 2.5A7 7 0 0 1 37 19h11v24H37a6 6 0 0 0-5 2.5A6 6 0 0 0 27 43H16V19Z"
-    stroke="#FFFFFF"
-    stroke-width="3.2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <path d="M32 21.5V45.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#0F172A" />
+  <rect x="44" y="44" width="424" height="424" rx="72" fill="#0369A1" opacity="0.22" />
+  <!-- Open Book & Bridge (VidyaSetu) -->
+  <path d="M128 164C176 164 224 180 256 208C288 180 336 164 384 164V348C336 348 288 364 256 392C224 364 176 348 128 348V164Z" fill="#F8FAFC" stroke="#38BDF8" stroke-width="14" stroke-linejoin="round" />
+  <path d="M256 208V392" stroke="#0284C7" stroke-width="14" stroke-linecap="round" />
+  <circle cx="256" cy="128" r="24" fill="#F59E0B" />
+  <path d="M164 228H224M164 268H220M288 228H348M288 268H344" stroke="#0F172A" stroke-width="12" stroke-linecap="round" />
 </svg>
