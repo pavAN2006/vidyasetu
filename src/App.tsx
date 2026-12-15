@@ -1,148 +1,285 @@
-import { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  GradeNumber,
-  LanguageFilter,
+  ActiveActivityGame,
+  ContentLanguage,
+  GradeLevel,
+  LessonItem,
   StudentTab,
-  SubjectId,
-  ThemeMode,
-  UiLanguage,
+  SubjectType,
   UserRole,
 } from './types.ts';
 import { TRANSLATIONS } from './i18n/translations.ts';
-import { CATALOG_LESSONS } from './data/catalog.ts';
+import { useVidyaSetu } from './store/VidyaSetuContext.tsx';
 import { AppShell } from './components/AppShell.tsx';
 import { StudentHome } from './components/StudentHome.tsx';
-
-const PREFS_KEY = 'vidyasetu_phase1_prefs_v1';
-
-interface Phase1Prefs {
-  uiLang: UiLanguage;
-  themeMode: ThemeMode;
-  isOfflineMode: boolean;
-  activeRole: UserRole;
-  selectedGrade: GradeNumber;
-  languageFilter: LanguageFilter;
-}
-
-function loadPrefs(): Phase1Prefs {
-  const defaults: Phase1Prefs = {
-    uiLang: 'en',
-    themeMode: 'light',
-    isOfflineMode: true,
-    activeRole: 'student',
-    selectedGrade: 2,
-    languageFilter: 'all',
-  };
-  try {
-    const raw = window.localStorage.getItem(PREFS_KEY);
-    if (!raw) return defaults;
-    return { ...defaults, ...JSON.parse(raw) };
-  } catch {
-    return defaults;
-  }
-}
+import { LessonListView } from './components/LessonListView.tsx';
+import { LessonReader } from './components/LessonReader.tsx';
+import { ActivitiesView } from './components/ActivitiesView.tsx';
+import { OfflineVaultView } from './components/OfflineVaultView.tsx';
+import { ClassroomQaView } from './components/ClassroomQaView.tsx';
+import { TeacherWorkspaceView } from './components/TeacherWorkspaceView.tsx';
+import { SchoolAdminView } from './components/SchoolAdminView.tsx';
+import { EducationOfficerView } from './components/EducationOfficerView.tsx';
+import { QrNoticeboardView } from './components/QrNoticeboardView.tsx';
 
 export default function App() {
-  const initial = loadPrefs();
-  const [uiLang, setUiLang] = useState<UiLanguage>(initial.uiLang);
-  const [themeMode, setThemeMode] = useState<ThemeMode>(initial.themeMode);
-  const [isOfflineMode, setIsOfflineMode] = useState<boolean>(initial.isOfflineMode);
-  const [activeRole, setActiveRole] = useState<UserRole>(initial.activeRole);
-  const [activeTab, setActiveTab] = useState<StudentTab>('learn');
-  const [selectedGrade, setSelectedGrade] = useState<GradeNumber>(initial.selectedGrade);
-  const [languageFilter, setLanguageFilter] = useState<LanguageFilter>(initial.languageFilter);
-  const [selectedSubject, setSelectedSubject] = useState<SubjectId | null>(null);
+  const {
+    state,
+    setLanguage,
+    toggleTheme,
+    toggleOffline,
+    setRole,
+    setStudentTab,
+    setSelectedClass,
+    setContinueStep,
+    toggleSaveOffline,
+    recordLessonOpen,
+    completeLessonQuiz,
+    completeGameRound,
+    addQuestion,
+    submitTeacherUpload,
+    toggleTeacherPick,
+    moderateUpload,
+    resetDemo,
+  } = useVidyaSetu();
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (themeMode === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  }, [themeMode]);
+  const t = TRANSLATIONS[state.language];
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(
-        PREFS_KEY,
-        JSON.stringify({
-          uiLang,
-          themeMode,
-          isOfflineMode,
-          activeRole,
-          selectedGrade,
-          languageFilter,
-        })
-      );
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [uiLang, themeMode, isOfflineMode, activeRole, selectedGrade, languageFilter]);
+  const [showLessonList, setShowLessonList] = useState(false);
+  const [listClassFilter, setListClassFilter] = useState<GradeLevel | 'ALL'>(state.selectedClass);
+  const [listSubjectFilter, setListSubjectFilter] = useState<SubjectType | null>(null);
+  const [langFilter, setLangFilter] = useState<ContentLanguage | 'all'>('all');
+  const [smallestOnly, setSmallestOnly] = useState(false);
 
-  const t = TRANSLATIONS[uiLang];
+  const [activeActivityGame, setActiveActivityGame] = useState<ActiveActivityGame>('hub');
+  const [readerLessonId, setReaderLessonId] = useState<string | null>(null);
+  const [readerInitialStep, setReaderInitialStep] = useState<number>(2);
+  const [qrLessonId, setQrLessonId] = useState<string | null>(null);
 
-  const handleRoleChange = (role: UserRole) => {
-    setActiveRole(role);
-    if (role === 'student') {
-      setActiveTab('learn');
+  const readerLesson = useMemo(
+    () => state.lessons.find((l) => l.id === readerLessonId) || null,
+    [state.lessons, readerLessonId]
+  );
+
+  const qrLesson = useMemo(
+    () => state.lessons.find((l) => l.id === qrLessonId) || null,
+    [state.lessons, qrLessonId]
+  );
+
+  const savedLessons = useMemo(
+    () =>
+      state.savedOfflineIds
+        .map((id) => state.lessons.find((l) => l.id === id))
+        .filter((l): l is LessonItem => Boolean(l)),
+    [state.lessons, state.savedOfflineIds]
+  );
+
+  const handleClickHome = () => {
+    setReaderLessonId(null);
+    setQrLessonId(null);
+    setShowLessonList(false);
+    setActiveActivityGame('hub');
+    setRole('student');
+    setStudentTab('learn');
+  };
+
+  const handleSelectRole = (role: UserRole) => {
+    setReaderLessonId(null);
+    setQrLessonId(null);
+    setRole(role);
+  };
+
+  const handleSelectStudentTab = (tab: StudentTab) => {
+    setReaderLessonId(null);
+    setQrLessonId(null);
+    setStudentTab(tab);
+    if (tab === 'learn') {
+      setShowLessonList(false);
+    } else if (tab === 'activities') {
+      setActiveActivityGame('hub');
     }
   };
+
+  const handleOpenLesson = (lesson: LessonItem, step?: number) => {
+    recordLessonOpen(lesson, step);
+    setReaderInitialStep(step ?? 2);
+    setReaderLessonId(lesson.id);
+  };
+
+  const handleContinueLearning = (step?: number) => {
+    const targetId =
+      state.language === 'kn'
+        ? 'c2-mangoes-kn'
+        : state.language === 'hi'
+        ? 'c2-mangoes-hi'
+        : 'c2-mangoes';
+    const target =
+      state.lessons.find((l) => l.id === targetId) || state.lessons[0] || null;
+    if (target) {
+      handleOpenLesson(target, step ?? state.continueStep);
+    }
+  };
+
+  const handleSelectClassFromHome = (grade: GradeLevel) => {
+    setSelectedClass(grade);
+    setListClassFilter(grade);
+    setListSubjectFilter(null);
+    setShowLessonList(true);
+  };
+
+  const handleSelectSubjectFromHome = (subject: SubjectType) => {
+    const hasMatchInCurrentClass = state.lessons.some((lesson) => {
+      if (lesson.grade !== state.selectedClass) return false;
+      return (
+        lesson.subject === subject ||
+        (subject === 'Kannada' && lesson.language === 'kn') ||
+        (subject === 'Hindi' && lesson.language === 'hi')
+      );
+    });
+    setListClassFilter(hasMatchInCurrentClass ? state.selectedClass : 'ALL');
+    setListSubjectFilter(subject);
+    setShowLessonList(true);
+  };
+
+  const handleResetDemo = () => {
+    resetDemo();
+    setShowLessonList(false);
+    setListClassFilter('Class 2');
+    setListSubjectFilter(null);
+    setLangFilter('all');
+    setSmallestOnly(false);
+    setActiveActivityGame('hub');
+    setReaderLessonId(null);
+    setQrLessonId(null);
+  };
+
+  const isFullScreenMode = Boolean(readerLesson || qrLesson);
 
   return (
     <AppShell
       t={t}
-      uiLang={uiLang}
-      onChangeLang={setUiLang}
-      themeMode={themeMode}
-      onToggleTheme={() => setThemeMode((prev) => (prev === 'light' ? 'dark' : 'light'))}
-      isOfflineMode={isOfflineMode}
-      onToggleOffline={() => setIsOfflineMode((prev) => !prev)}
-      activeRole={activeRole}
-      onChangeRole={handleRoleChange}
-      activeTab={activeTab}
-      onChangeTab={setActiveTab}
+      uiLanguage={state.language}
+      onSelectLanguage={setLanguage}
+      themeMode={state.theme}
+      onToggleTheme={toggleTheme}
+      isOffline={state.isOffline}
+      onToggleNetwork={toggleOffline}
+      activeRole={state.activeRole}
+      onSelectRole={handleSelectRole}
+      studentTab={state.activeStudentTab}
+      onSelectStudentTab={handleSelectStudentTab}
+      onClickHome={handleClickHome}
+      onResetDemo={handleResetDemo}
+      toastMessage={state.toastMessage}
+      hideSubHeaderAndNav={isFullScreenMode}
     >
-      {activeRole === 'student' && activeTab === 'learn' ? (
-        <StudentHome
+      {qrLesson ? (
+        <QrNoticeboardView
           t={t}
-          uiLang={uiLang}
-          lessons={CATALOG_LESSONS}
-          selectedGrade={selectedGrade}
-          onSelectGrade={setSelectedGrade}
-          languageFilter={languageFilter}
-          onSelectLanguageFilter={setLanguageFilter}
-          selectedSubject={selectedSubject}
-          onSelectSubject={(subj) =>
-            setSelectedSubject((prev) => (prev === subj ? null : subj))
-          }
+          lesson={qrLesson}
+          onBackToLesson={() => {
+            setReaderLessonId(qrLesson.id);
+            setQrLessonId(null);
+          }}
+        />
+      ) : readerLesson ? (
+        <LessonReader
+          t={t}
+          uiLanguage={state.language}
+          lesson={readerLesson}
+          initialStep={readerInitialStep}
+          isSaved={state.savedOfflineIds.includes(readerLesson.id)}
+          onToggleSave={toggleSaveOffline}
+          onClose={() => setReaderLessonId(null)}
+          onOpenQr={(lesson) => setQrLessonId(lesson.id)}
+          onStepProgress={setContinueStep}
+          onCompleteQuiz={completeLessonQuiz}
+          onBackToLearn={() => {
+            setReaderLessonId(null);
+            setStudentTab('learn');
+            setShowLessonList(false);
+          }}
+        />
+      ) : state.activeRole === 'teacher' ? (
+        <TeacherWorkspaceView
+          t={t}
+          isOffline={state.isOffline}
+          onSubmitUpload={submitTeacherUpload}
+        />
+      ) : state.activeRole === 'admin' ? (
+        <SchoolAdminView
+          t={t}
+          isOffline={state.isOffline}
+          uploads={state.uploads}
+          onToggleTeacherPick={toggleTeacherPick}
+          onModerate={moderateUpload}
+        />
+      ) : state.activeRole === 'officer' ? (
+        <EducationOfficerView t={t} analytics={state.analytics} />
+      ) : state.activeStudentTab === 'activities' ? (
+        <ActivitiesView
+          t={t}
+          uiLanguage={state.language}
+          selectedClass={state.selectedClass}
+          activeGame={activeActivityGame}
+          onSelectGame={setActiveActivityGame}
+          onCompleteRound={completeGameRound}
+        />
+      ) : state.activeStudentTab === 'vault' ? (
+        <OfflineVaultView
+          t={t}
+          savedLessons={savedLessons}
+          onOpenLesson={(lesson) => handleOpenLesson(lesson)}
+          onRemoveSaved={toggleSaveOffline}
+        />
+      ) : state.activeStudentTab === 'qa' ? (
+        <ClassroomQaView
+          t={t}
+          isOffline={state.isOffline}
+          selectedClass={state.selectedClass}
+          questions={state.questions}
+          onAddQuestion={addQuestion}
+        />
+      ) : showLessonList ? (
+        <LessonListView
+          t={t}
+          lessons={state.lessons}
+          selectedClass={listClassFilter}
+          selectedSubject={listSubjectFilter}
+          selectedLangFilter={langFilter}
+          smallestOnly={smallestOnly}
+          onSelectClass={(grade) => {
+            setListClassFilter(grade);
+            if (grade !== 'ALL') setSelectedClass(grade);
+          }}
+          onClearSubject={() => setListSubjectFilter(null)}
+          onSelectLangFilter={setLangFilter}
+          onToggleSmallest={() => setSmallestOnly((prev) => !prev)}
+          onBackToLearn={() => setShowLessonList(false)}
+          onOpenLesson={(lesson) => handleOpenLesson(lesson)}
         />
       ) : (
-        <div className="rounded-2xl border-[1.5px] border-[var(--vs-border)] bg-[var(--vs-card)] p-6 text-center space-y-3">
-          <p className="font-mono-tabular text-xs font-extrabold uppercase tracking-wider text-[var(--vs-text-muted)]">
-            {t.demoBar.roles[activeRole]}
-            {activeRole === 'student' ? ` · ${t.bottomNav[activeTab]}` : ''}
-          </p>
-          <h2 className="text-xl font-extrabold text-[var(--vs-text)]">
-            {t.phasePlaceholder.title}
-          </h2>
-          <p className="mx-auto max-w-md text-sm text-[var(--vs-text-muted)]">
-            {t.phasePlaceholder.subtitle}
-          </p>
-          <div className="pt-2 flex justify-center">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveRole('student');
-                setActiveTab('learn');
-              }}
-              className="min-h-[48px] rounded-xl px-5 py-2.5 text-sm font-extrabold text-white cursor-pointer"
-              style={{ backgroundColor: 'var(--vs-forest)' }}
-            >
-              {t.phasePlaceholder.backToLearn}
-            </button>
-          </div>
-        </div>
+        <StudentHome
+          t={t}
+          uiLanguage={state.language}
+          stars={state.stars}
+          streakDays={state.streakDays}
+          continueStep={state.continueStep}
+          selectedClass={state.selectedClass}
+          selectedLangFilter={langFilter}
+          smallestOnly={smallestOnly}
+          lessons={state.lessons}
+          onContinueLearning={handleContinueLearning}
+          onSelectClass={handleSelectClassFromHome}
+          onSelectSubject={handleSelectSubjectFromHome}
+          onSelectLangFilter={setLangFilter}
+          onToggleSmallest={() => setSmallestOnly((prev) => !prev)}
+          onOpenLesson={(lesson) => handleOpenLesson(lesson)}
+          onClearFilters={() => {
+            setLangFilter('all');
+            setSmallestOnly(false);
+          }}
+        />
       )}
     </AppShell>
   );

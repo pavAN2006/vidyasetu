@@ -63,6 +63,7 @@
     scroll-behavior: auto !important;
   }
 }
+
 @media print {
   body {
     background: #FFFFFF !important;

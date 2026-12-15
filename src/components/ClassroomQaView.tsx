@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Plus, WifiOff } from 'lucide-react';
-import { GradeLevel, QaQuestion } from '../types.ts';
+import { GradeLevel, QuestionItem } from '../types.ts';
 import { UiTranslation } from '../i18n/translations.ts';
 
 interface ClassroomQaViewProps {
   t: UiTranslation;
   isOffline: boolean;
   selectedClass: GradeLevel;
-  questions: QaQuestion[];
+  questions: QuestionItem[];
   onAddQuestion: (text: string, grade: GradeLevel, subjectLabel: string) => void;
 }
 
@@ -32,7 +32,7 @@ export const ClassroomQaView: React.FC<ClassroomQaViewProps> = ({
     setQuestionInput('');
   };
 
-  const renderStatusPill = (status: QaQuestion['status']) => {
+  const renderStatusPill = (status: QuestionItem['status']) => {
     if (status === 'answered') {
       return (
         <span className="px-3 py-1 rounded-lg bg-[#E6F4EE] text-[#065F46] dark:bg-[#0F2922] dark:text-[#6EE7B7] text-xs font-bold whitespace-nowrap indic-safe">
