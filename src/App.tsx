@@ -27,10 +27,10 @@ function subjectLabel(lang: Lang, subject: Subject) {
 
 const copy = {
   en: {
-    learn: 'Learn', activities: 'Activities', vault: 'Offline Vault', qa: 'Classroom Q&A', admin: 'Admin',
-    role: 'Switch role', student: 'Student', teacher: 'Verified Teacher',
+    learn: 'Learn', activities: 'Activities', vault: 'Offline Vault', qa: 'Q&A', admin: 'Admin',
+    role: 'Demo view', student: 'Student', teacher: 'Teacher',
     schoolAdmin: 'School Admin', officer: 'Education Officer',
-    title: 'Small lessons. Big dreams.', subtitle: 'Learn, play and grow in your own language.',
+    title: 'Ready to learn?', subtitle: 'Choose a class and explore a lesson.',
     search: 'Search lessons, numbers, stories...',
     chooseGrade: 'Choose your class', chooseSubject: 'Subject', all: 'All',
     myVault: 'My Offline Vault', vaultSub: 'Saved on this device. Works without internet.',
@@ -81,12 +81,29 @@ const copy = {
     attachmentTooLarge: 'Attachment must be smaller than 5 MB', enterTitle: 'Enter a lesson title first',
     completeActivity: 'Add the activity prompt, lesson text, and correct answer',
     uploadPublishedToast: 'Published for the district', uploadQueuedToast: 'Upload queued offline', uploadSubmittedToast: 'Submitted for school approval',
+    introEyebrow: 'YOUR LEARNING SPACE', chooseLanguageSize: 'Lesson language & size',
+    exploreSubjects: 'Explore subjects', classLessons: 'SAMPLE LESSONS', findLesson: 'Find a lesson',
+    findLessonSub: 'Choose a small lesson to open, listen to or save.',
+    continueClass: 'Class 2 · Mathematics', countMangoes: 'Count with mangoes',
+    activitySubtitle: 'Two quick games. No downloads needed.', start: 'Start',
+    onThisDevice: 'ON THIS DEVICE', offlineSavedSubtitle: 'Saved lessons work without mobile data.',
+    offlineSavedNotice: 'saved lessons on this device', offlineQuestionNotice: 'Offline mode · New questions wait for school Wi-Fi.',
+    classroomHelp: 'CLASSROOM HELP', askQuestion: 'Ask a question',
+    workspaceSubtitle: 'Create a small lesson for your classroom.',
+    classSubject: 'Class', listBack: 'Back to subjects', openSavedLesson: 'Open saved lesson',
+    audioNeedsVoice: 'Audio needs an installed voice.',
+    gamePractice: 'Two quick games. No downloads needed.', tapMatchDescription: 'Find the word for each fruit.',
+    mathDescription: 'Count mangoes and pick a number.', wordGame: 'WORD GAME', pictureColumn: 'PICTURES',
+    wordColumn: 'WORDS', moreActivities: 'More activities', countChooseAnswer: 'CHOOSE YOUR ANSWER',
+    matchStartHint: 'Listen to any picture before you choose.', wrongMatchHint: 'Not quite — Try again.',
+    quizTryHint: 'Tap one answer. You can try again.',
+    chooseMatch: 'selected — Now tap its matching word.', gameWon: 'You earned a star!',
   },
   kn: {
-    learn: 'ಕಲಿಕೆ', activities: 'ಚಟುವಟಿಕೆ', vault: 'ಆಫ್ಲೈನ್', qa: 'ತರಗತಿ ಪ್ರಶ್ನೋತ್ತರ', admin: 'ಆಡಳಿತ',
-    role: 'ಪಾತ್ರ ಬದಲಿಸಿ', student: 'ವಿದ್ಯಾರ್ಥಿ', teacher: 'ಪರಿಶೀಲಿತ ಶಿಕ್ಷಕರು',
+    learn: 'ಕಲಿಕೆ', activities: 'ಚಟುವಟಿಕೆ', vault: 'ಉಳಿಸಿದ ಪಾಠಗಳು', qa: 'ಪ್ರಶ್ನೋತ್ತರ', admin: 'ಆಡಳಿತ',
+    role: 'ಡೆಮೊ ವೀಕ್ಷಣೆ', student: 'ವಿದ್ಯಾರ್ಥಿ', teacher: 'ಶಿಕ್ಷಕರು',
     schoolAdmin: 'ಶಾಲಾ ಮುಖ್ಯಸ್ಥ', officer: 'ಶಿಕ್ಷಣಾಧಿಕಾರಿ',
-    title: 'ಸಣ್ಣ ಪಾಠ. ದೊಡ್ಡ ಕನಸು.', subtitle: 'ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಕಲಿಯಿರಿ, ಆಡಿ ಮತ್ತು ಬೆಳೆಯಿರಿ.',
+    title: 'ಕಲಿಯಲು ಸಿದ್ಧವೇ?', subtitle: 'ತರಗತಿಯನ್ನು ಆರಿಸಿ, ಪಾಠವನ್ನು ಅನ್ವೇಷಿಸಿ.',
     search: 'ಪಾಠ, ಸಂಖ್ಯೆಗಳು, ಕಥೆಗಳನ್ನು ಹುಡುಕಿ...',
     chooseGrade: 'ನಿಮ್ಮ ತರಗತಿ', chooseSubject: 'ವಿಷಯ', all: 'ಎಲ್ಲಾ',
     myVault: 'ನನ್ನ ಆಫ್ಲೈನ್ ಕೋಶ', vaultSub: 'ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ. ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆಯೂ ಓದಿ.',
@@ -137,12 +154,29 @@ const copy = {
     attachmentTooLarge: 'ಲಗತ್ತು 5 MB ಗಿಂತ ಚಿಕ್ಕದಾಗಿರಬೇಕು', enterTitle: 'ಮೊದಲು ಪಾಠದ ಶೀರ್ಷಿಕೆ ಬರೆಯಿರಿ',
     completeActivity: 'ಚಟುವಟಿಕೆ ಸೂಚನೆ, ಪಾಠದ ಪಠ್ಯ ಮತ್ತು ಸರಿಯಾದ ಉತ್ತರ ಸೇರಿಸಿ',
     uploadPublishedToast: 'ಜಿಲ್ಲೆಗೆ ಪ್ರಕಟಿಸಲಾಗಿದೆ', uploadQueuedToast: 'ಅಪ್ಲೋಡ್ ಆಫ್ಲೈನ್ ಸರದಿಯಲ್ಲಿದೆ', uploadSubmittedToast: 'ಶಾಲೆಯ ಅನುಮೋದನೆಗೆ ಸಲ್ಲಿಸಲಾಗಿದೆ',
+    introEyebrow: 'ನಿಮ್ಮ ಕಲಿಕಾ ಸ್ಥಳ', chooseLanguageSize: 'ಪಾಠದ ಭಾಷೆ ಮತ್ತು ಗಾತ್ರ',
+    exploreSubjects: 'ವಿಷಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ', classLessons: 'ಮಾದರಿ ಪಾಠಗಳು', findLesson: 'ಪಾಠವನ್ನು ಹುಡುಕಿ',
+    findLessonSub: 'ತೆರೆಯಲು, ಕೇಳಲು ಅಥವಾ ಉಳಿಸಲು ಒಂದು ಚಿಕ್ಕ ಪಾಠ ಆರಿಸಿ.',
+    continueClass: 'ತರಗತಿ 2 · ಗಣಿತ', countMangoes: 'ಮಾವಿನ ಹಣ್ಣುಗಳನ್ನು ಎಣಿಸಿ',
+    activitySubtitle: 'ಎರಡು ಚಿಕ್ಕ ಆಟಗಳು. ಡೌನ್‌ಲೋಡ್ ಬೇಡ.', start: 'ಪ್ರಾರಂಭಿಸಿ',
+    onThisDevice: 'ಈ ಸಾಧನದಲ್ಲಿ', offlineSavedSubtitle: 'ಉಳಿಸಿದ ಪಾಠಗಳನ್ನು ಮೊಬೈಲ್ ಡೇಟಾ ಇಲ್ಲದೆ ಓದಿ.',
+    offlineSavedNotice: 'ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಿದ ಪಾಠಗಳು', offlineQuestionNotice: 'ಆಫ್ಲೈನ್ ಮೋಡ್ · ಹೊಸ ಪ್ರಶ್ನೆಗಳು ಶಾಲೆಯ Wi-Fi ಗಾಗಿ ಕಾಯುತ್ತವೆ.',
+    classroomHelp: 'ತರಗತಿ ಸಹಾಯ', askQuestion: 'ಪ್ರಶ್ನೆ ಕೇಳಿ',
+    workspaceSubtitle: 'ನಿಮ್ಮ ತರಗತಿಗಾಗಿ ಚಿಕ್ಕ ಪಾಠ ರಚಿಸಿ.',
+    classSubject: 'ತರಗತಿ', listBack: 'ವಿಷಯಗಳಿಗೆ ಹಿಂತಿರುಗಿ', openSavedLesson: 'ಉಳಿಸಿದ ಪಾಠ ತೆರೆಯಿರಿ',
+    audioNeedsVoice: 'ಧ್ವನಿಗಾಗಿ ಸಾಧನದಲ್ಲಿ ಧ್ವನಿ ಪ್ಯಾಕ್ ಇರಬೇಕು.',
+    gamePractice: 'ಎರಡು ಚಿಕ್ಕ ಆಟಗಳು. ಡೌನ್‌ಲೋಡ್ ಬೇಡ.', tapMatchDescription: 'ಪ್ರತಿ ಹಣ್ಣಿಗೆ ಸರಿಯಾದ ಪದ ಹುಡುಕಿ.',
+    mathDescription: 'ಮಾವಿನ ಹಣ್ಣುಗಳನ್ನು ಎಣಿಸಿ ಸಂಖ್ಯೆಯನ್ನು ಆರಿಸಿ.', wordGame: 'ಪದಗಳ ಆಟ', pictureColumn: 'ಚಿತ್ರಗಳು',
+    wordColumn: 'ಪದಗಳು', moreActivities: 'ಹೆಚ್ಚಿನ ಚಟುವಟಿಕೆಗಳು', countChooseAnswer: 'ನಿಮ್ಮ ಉತ್ತರ ಆರಿಸಿ',
+    matchStartHint: 'ಆರಿಸುವ ಮೊದಲು ಯಾವುದೇ ಚಿತ್ರವನ್ನು ಕೇಳಿ.', wrongMatchHint: 'ಸರಿಯಾಗಿಲ್ಲ — ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    quizTryHint: 'ಒಂದು ಉತ್ತರ ತಟ್ಟಿ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಬಹುದು.',
+    chooseMatch: 'ಆಯ್ಕೆಯಾಗಿದೆ — ಈಗ ಹೊಂದುವ ಪದವನ್ನು ತಟ್ಟಿ.', gameWon: 'ನೀವು ಒಂದು ನಕ್ಷತ್ರ ಗಳಿಸಿದ್ದೀರಿ!',
   },
   hi: {
-    learn: 'सीखें', activities: 'गतिविधियाँ', vault: 'ऑफ़लाइन', qa: 'कक्षा प्रश्नोत्तर', admin: 'प्रशासन',
-    role: 'भूमिका बदलें', student: 'छात्र', teacher: 'सत्यापित शिक्षक',
+    learn: 'सीखें', activities: 'गतिविधियाँ', vault: 'सहेजे पाठ', qa: 'सवाल-जवाब', admin: 'प्रशासन',
+    role: 'डेमो दृश्य', student: 'छात्र', teacher: 'शिक्षक',
     schoolAdmin: 'विद्यालय प्रशासक', officer: 'शिक्षा अधिकारी',
-    title: 'छोटे पाठ। बड़े सपने।', subtitle: 'अपनी भाषा में सीखें, खेलें और बढ़ें।',
+    title: 'सीखने के लिए तैयार?', subtitle: 'कक्षा चुनें और पाठ देखें।',
     search: 'पाठ, अंक, कहानी खोजें...',
     chooseGrade: 'अपनी कक्षा चुनें', chooseSubject: 'विषय', all: 'सभी',
     myVault: 'मेरा ऑफ़लाइन वॉल्ट', vaultSub: 'इस फोन में सुरक्षित। बिना इंटरनेट पढ़ें।',
@@ -193,6 +227,23 @@ const copy = {
     attachmentTooLarge: 'संलग्नक 5 MB से छोटा होना चाहिए', enterTitle: 'पहले पाठ का शीर्षक लिखें',
     completeActivity: 'गतिविधि निर्देश, पाठ और सही उत्तर जोड़ें',
     uploadPublishedToast: 'जिले के लिए प्रकाशित', uploadQueuedToast: 'अपलोड ऑफ़लाइन कतार में है', uploadSubmittedToast: 'स्कूल की स्वीकृति के लिए जमा किया गया',
+    introEyebrow: 'आपकी सीखने की जगह', chooseLanguageSize: 'पाठ की भाषा और आकार',
+    exploreSubjects: 'विषय देखें', classLessons: 'नमूना पाठ', findLesson: 'पाठ खोजें',
+    findLessonSub: 'खोलने, सुनने या सहेजने के लिए छोटा पाठ चुनें।',
+    continueClass: 'कक्षा 2 · गणित', countMangoes: 'आम गिनें',
+    activitySubtitle: 'दो छोटे खेल। डाउनलोड की ज़रूरत नहीं।', start: 'शुरू करें',
+    onThisDevice: 'इस डिवाइस पर', offlineSavedSubtitle: 'सहेजे पाठ मोबाइल डेटा के बिना चलते हैं।',
+    offlineSavedNotice: 'इस डिवाइस पर सहेजे पाठ', offlineQuestionNotice: 'ऑफ़लाइन मोड · नए सवाल स्कूल Wi-Fi की प्रतीक्षा करते हैं।',
+    classroomHelp: 'कक्षा सहायता', askQuestion: 'सवाल पूछें',
+    workspaceSubtitle: 'अपनी कक्षा के लिए छोटा पाठ बनाएँ।',
+    classSubject: 'कक्षा', listBack: 'विषयों पर लौटें', openSavedLesson: 'सहेजा पाठ खोलें',
+    audioNeedsVoice: 'ऑडियो के लिए डिवाइस में भाषा की आवाज़ चाहिए।',
+    gamePractice: 'दो छोटे खेल। डाउनलोड की ज़रूरत नहीं।', tapMatchDescription: 'हर फल के लिए सही शब्द खोजें।',
+    mathDescription: 'आम गिनें और संख्या चुनें।', wordGame: 'शब्द खेल', pictureColumn: 'चित्र',
+    wordColumn: 'शब्द', moreActivities: 'और गतिविधियाँ', countChooseAnswer: 'अपना जवाब चुनें',
+    matchStartHint: 'चुनने से पहले कोई भी चित्र सुनें।', wrongMatchHint: 'सही नहीं — फिर कोशिश करें।',
+    quizTryHint: 'एक जवाब चुनें। फिर कोशिश कर सकते हैं।',
+    chooseMatch: 'चुना गया — अब इसका सही शब्द चुनें।', gameWon: 'आपने एक सितारा कमाया!',
   },
 } as const;
 
@@ -222,18 +273,21 @@ function makeLesson(
     },
     correct: 0,
   };
-  return { id, grade, subject, language, title, description, type, sizeKb, status: 'approved', teacherPick, content: pages, quiz: [...quiz, habitQuestion] };
+  return { id, grade, subject, language, title, description, type, sizeKb, status: 'approved', teacherPick, content: pages, quiz: quiz.length >= 2 ? quiz : [...quiz, habitQuestion] };
 }
 
 export const INITIAL_LESSONS: Lesson[] = [
-  makeLesson(1, 1, 'Mathematics', 'bilingual',
-    { en: 'Count with Friends', kn: 'ಸ್ನೇಹಿತರ ಜೊತೆ ಎಣಿಕೆ', hi: 'दोस्तों के साथ गिनती' },
-    { en: 'Count apples, birds and blocks.', kn: 'ಹಣ್ಣು, ಪಕ್ಷಿ ಮತ್ತು ಕಟ್ಟೆಗಳನ್ನು ಎಣಿಯಿರಿ.', hi: 'सेब, पक्षी और ब्लॉक गिनें।' },
-    'Math Lab', 86,
-    { en: ['One apple, one block.', 'Count forward: 1, 2, 3, 4, 5.', 'Now count backward: 5, 4, 3, 2, 1.', 'Say your answer after counting.'],
-      kn: ['ಒಂದು ಹಣ್ಣು, ಒಂದು ಕಟ್ಟೆ.', 'ಎಣಿಕೆ: ೧, ೨, ೩, ೪, ೫.', 'ಹಿಂದಕ್ಕೆ ಎಣಿಯಿರಿ: ೫, ೪, ೩, ೨, ೧.', 'ಎಣಿಕೆಯ ನಂತರ ಉತ್ತರ ಹೇಳಿ.'],
-      hi: ['एक सेब, एक ब्लॉक।', 'गिनें: 1, 2, 3, 4, 5।', 'पीछे गिनें: 5, 4, 3, 2, 1।', 'गिनने के बाद उत्तर बोलें।'] },
-    [{ question: { en: 'Which number comes after 4?', kn: '4 ರ ನಂತರ ಯಾವ ಸಂಖ್ಯೆ ಬರುತ್ತದೆ?', hi: '4 के बाद कौन सी संख्या है?' }, options: { en: ['3', '5', '6'], kn: ['3', '5', '6'], hi: ['3', '5', '6'] }, correct: 1 }]),
+  makeLesson(1, 2, 'Mathematics', 'en',
+    { en: 'Count with mangoes', kn: 'ಮಾವಿನ ಹಣ್ಣುಗಳನ್ನು ಎಣಿಸಿ', hi: 'आम गिनें' },
+    { en: 'Count objects one at a time.', kn: 'ವಸ್ತುಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಎಣಿಸಿ.', hi: 'वस्तुओं को एक-एक करके गिनें।' },
+    'Math Lab', 68,
+    { en: ['Asha has mangoes in a basket. Touch each mango once as you say its number.', '1 mango. 2 mangoes. 3 mangoes.', 'The last number tells you how many mangoes there are. There are 3 mangoes.', 'Count one more mango. How many are there now?'],
+      kn: ['ಆಶಾಳ ಬುಟ್ಟಿಯಲ್ಲಿ ಮಾವಿನ ಹಣ್ಣುಗಳಿವೆ. ಸಂಖ್ಯೆಯನ್ನು ಹೇಳುತ್ತಾ ಪ್ರತಿ ಹಣ್ಣನ್ನು ಒಮ್ಮೆ ತಟ್ಟಿ ಎಣಿಸಿ.', '1 ಮಾವಿನ ಹಣ್ಣು. 2 ಮಾವಿನ ಹಣ್ಣುಗಳು. 3 ಮಾವಿನ ಹಣ್ಣುಗಳು.', 'ಕೊನೆಯ ಸಂಖ್ಯೆ ಒಟ್ಟು ಎಷ್ಟು ಹಣ್ಣುಗಳಿವೆ ಎಂದು ತಿಳಿಸುತ್ತದೆ. ಒಟ್ಟು 3 ಮಾವಿನ ಹಣ್ಣುಗಳಿವೆ.', 'ಇನ್ನೊಂದು ಮಾವಿನ ಹಣ್ಣು ಸೇರಿಸಿ. ಈಗ ಎಷ್ಟು ಇವೆ?'],
+      hi: ['आशा की टोकरी में आम हैं। संख्या बोलते हुए हर आम को एक बार छुएँ।', '1 आम। 2 आम। 3 आम।', 'आख़िरी संख्या कुल आम बताती है। कुल 3 आम हैं।', 'एक आम और जोड़ें। अब कितने हुए?'] },
+    [
+      { question: { en: 'How many mangoes?', kn: 'ಎಷ್ಟು ಮಾವಿನ ಹಣ್ಣುಗಳಿವೆ?', hi: 'कितने आम हैं?' }, options: { en: ['2', '3', '4'], kn: ['2', '3', '4'], hi: ['2', '3', '4'] }, correct: 1 },
+      { question: { en: 'Add one mango. How many now?', kn: 'ಇನ್ನೊಂದು ಮಾವಿನ ಹಣ್ಣು ಸೇರಿಸಿ. ಈಗ ಎಷ್ಟು?', hi: 'एक आम और जोड़ें। अब कितने?' }, options: { en: ['3', '4', '5'], kn: ['3', '4', '5'], hi: ['3', '4', '5'] }, correct: 1 },
+    ]),
   makeLesson(2, 1, 'English', 'bilingual',
     { en: 'Meet the Animal Friends', kn: 'ಪ್ರಾಣಿ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿ ಮಾಡಿ', hi: 'पशु मित्रों से मिलें' },
     { en: 'Tap words and pictures to match.', kn: 'ಚಿತ್ರಗಳ ಜೊತೆ ಪದಗಳನ್ನು ಹೊಂದಿಸಿ.', hi: 'चित्रों से शब्द मिलाएँ।' },
@@ -384,16 +438,18 @@ function Modal({ title, onClose, children, wide = false, closeLabel = 'Close' }:
   );
 }
 
-function MatchGame({ lang, setLanguage, grade, t, round, setRound, leftPicked, setLeftPicked, status, setStatus, speak, awardStars }: {
+function MatchGame({ lang, setLanguage, grade, t, round, setRound, leftPicked, setLeftPicked, status, setStatus, speak, awardStars, onMoreActivities }: {
   grade: number;
   lang: Lang; setLanguage: (lang: Lang) => void; t: (typeof copy)[Lang]; round: number; setRound: (n: number) => void;
   leftPicked: number | null; setLeftPicked: (n: number | null) => void;
-  status: string; setStatus: (s: string) => void; speak: (text: string) => void; awardStars: (n: number, grade?: number) => void;
+  status: string; setStatus: (s: string) => void; speak: (text: string) => void; awardStars: (n: number, grade?: number) => void; onMoreActivities: () => void;
 }) {
   const sets = [
+    { left: [{ emoji: '🥭', text: { en: 'Mango', kn: 'ಮಾವಿನ ಹಣ್ಣು', hi: 'आम' } }, { emoji: '🍎', text: { en: 'Apple', kn: 'ಸೇಬು', hi: 'सेब' } }, { emoji: '🍌', text: { en: 'Banana', kn: 'ಬಾಳೆಹಣ್ಣು', hi: 'केला' } }],
+      right: [1, 2, 0] },
     { left: [{ emoji: '🐘', text: { en: 'Elephant', kn: 'ಆನೆ', hi: 'हाथी' } }, { emoji: '🦜', text: { en: 'Parrot', kn: 'ಗಿಳಿ', hi: 'तोता' } }, { emoji: '🐟', text: { en: 'Fish', kn: 'ಮೀನು', hi: 'मछली' } }],
       right: [1, 0, 2] },
-    { left: [{ emoji: '🍎', text: { en: 'Apple', kn: 'ಸೆಬು', hi: 'सेब' } }, { emoji: '🍌', text: { en: 'Banana', kn: 'ಬಾಳೆಹಣ್ಣು', hi: 'केला' } }, { emoji: '🍊', text: { en: 'Orange', kn: 'ಕಿತ್ತಳೆ', hi: 'संतरा' } }],
+    { left: [{ emoji: '🍊', text: { en: 'Orange', kn: 'ಕಿತ್ತಳೆ', hi: 'संतरा' } }, { emoji: '🍇', text: { en: 'Grapes', kn: 'ದ್ರಾಕ್ಷಿ', hi: 'अंगूर' } }, { emoji: '🍍', text: { en: 'Pineapple', kn: 'ಅನಾನಸ್', hi: 'अनानास' } }],
       right: [2, 0, 1] },
     { left: [{ emoji: '●', text: { en: 'Circle', kn: 'ವೃತ್ತ', hi: 'गोला' } }, { emoji: '■', text: { en: 'Square', kn: 'ಚೌಕ', hi: 'वर्ग' } }, { emoji: '▲', text: { en: 'Triangle', kn: 'ತ್ರಿಕೋನ', hi: 'त्रिकोण' } }],
       right: [2, 0, 1] },
@@ -405,13 +461,13 @@ function MatchGame({ lang, setLanguage, grade, t, round, setRound, leftPicked, s
 
   function pickRight(index: number) {
     if (leftPicked === null) { setStatus(lang === 'kn' ? 'ಮೊದಲು ಎಡ ಕಾರ್ಡ್ ತಟ್ಟಿ.' : lang === 'hi' ? 'पहले बाएँ कार्ड को चुनें।' : 'Choose a card on the left first.'); return; }
-    if (set.right[leftPicked] === index) {
+    if (set.right[index] === leftPicked) {
       const next = [...matched, leftPicked]; setMatched(next);
       setStatus(`${next.length}/3 matched`);
       setLeftPicked(null);
       if (next.length === set.left.length) {
         awardStars(1, grade);
-        setStatus(`${t.great} You earned a star!`);
+        setStatus(`${t.great} ${t.gameWon}`);
       }
     } else {
       setStatus(t.tryAgain);
@@ -430,7 +486,7 @@ function MatchGame({ lang, setLanguage, grade, t, round, setRound, leftPicked, s
     <p className="activity-instruction">{t.matchHint}</p>
     <div className="match-board">
       <div className="match-column">
-        {pairs.map((pair, i) => <button key={i} disabled={matched.includes(i)} className={`match-card ${leftPicked === i ? 'picked' : ''} ${matched.includes(i) ? 'matched' : ''}`} onClick={() => { setLeftPicked(i); setStatus(`${tr(lang, pair.left.text)} selected — now tap its matching word`); speak(tr(lang, pair.left.text)); }}>
+        {pairs.map((pair, i) => <button key={i} disabled={matched.includes(i)} className={`match-card ${leftPicked === i ? 'picked' : ''} ${matched.includes(i) ? 'matched' : ''}`} onClick={() => { setLeftPicked(i); setStatus(`${tr(lang, pair.left.text)} ${t.chooseMatch}`); speak(tr(lang, pair.left.text)); }}>
           <span className="emoji">{pair.left.emoji}</span><strong>{tr(lang, pair.left.text)}</strong><span className="listen-dot" onClick={e => { e.stopPropagation(); speak(tr(lang, pair.left.text)); }}><Volume2 size={15}/></span>
         </button>)}
       </div>
@@ -441,24 +497,25 @@ function MatchGame({ lang, setLanguage, grade, t, round, setRound, leftPicked, s
       </div>
     </div>
     {status && <div className={status.includes('Almost') || status.includes('సರಿ') || status.includes('लगभग') ? 'activity-status wrong' : 'activity-status'}>{status}</div>}
-    {matched.length === set.left.length && <button className="primary-btn" onClick={reset}>{t.nextRound}</button>}
+    {matched.length === set.left.length && <div className="game-actions"><button className="primary-btn" onClick={reset}>{t.nextRound}</button><button className="secondary-btn" onClick={onMoreActivities}>{t.moreActivities}</button></div>}
   </div>;
 }
 
-function MathLab({ lang, grade, t, problem, setProblem, answer, setAnswer, hint, setHint, awardStars }: {
+function MathLab({ lang, grade, t, problem, setProblem, answer, setAnswer, hint, setHint, awardStars, onMoreActivities }: {
   grade: number;
   lang: Lang; t: (typeof copy)[Lang]; problem: number; setProblem: (n: number) => void;
   answer: number | null; setAnswer: (n: number | null) => void; hint: boolean; setHint: (b: boolean) => void;
-  awardStars: (n: number, grade?: number) => void;
+  awardStars: (n: number, grade?: number) => void; onMoreActivities: () => void;
 }) {
   const problems = [
-    { a: 3, b: 2, op: '+', result: 5 }, { a: 7, b: 2, op: '-', result: 5 },
+    { a: 5, b: 0, op: 'count', result: 5 }, { a: 3, b: 1, op: '+', result: 4 },
+    { a: 7, b: 2, op: '-', result: 5 },
     { a: 2, b: 4, op: '×', result: 8 }, { a: 4, b: 3, op: '+', result: 7 },
     { a: 9, b: 4, op: '-', result: 5 },
   ];
   const p = problems[problem % problems.length];
   const [status, setStatus] = useState('');
-  const options = [...new Set([p.result, p.result + 1, Math.max(0, p.result - 2)])];
+  const options = [Math.max(1, p.result - 2), Math.max(1, p.result - 1), p.result, p.result + 1];
 
   function choose(n: number) {
     if (answer === p.result) return;
@@ -471,16 +528,18 @@ function MathLab({ lang, grade, t, problem, setProblem, answer, setAnswer, hint,
   return <div className="math-lab">
     <p className="activity-instruction">{t.mathInstruction}</p>
     <div className="math-board">
-      <div className="block-area">
-        {Array.from({ length: p.a }).map((_, i) => <span className="block blue" key={`a${i}`}/>)}
-        {p.op !== '-' && Array.from({ length: p.b }).map((_, i) => <span className="block green" key={`b${i}`}/>)}
-      </div>
-      <div className="math-equation">{p.a} <b>{p.op}</b> {p.b} = ?</div>
+      {p.op === 'count' ? <div className="mango-tray">{Array.from({ length: p.a }).map((_, i) => <span key={i} aria-hidden="true">🥭</span>)}</div> :
+        <div className="block-area">
+          {Array.from({ length: p.a }).map((_, i) => <span className="block blue" key={`a${i}`}/>)}
+          {p.op !== '-' && Array.from({ length: p.b }).map((_, i) => <span className="block green" key={`b${i}`}/>)}
+        </div>}
+      <div className="math-equation">{p.op === 'count' ? (lang === 'kn' ? 'ಮಾವಿನ ಹಣ್ಣುಗಳನ್ನು ಎಣಿಸಿ' : lang === 'hi' ? 'आम गिनें' : 'How many mangoes?') : <>{p.a} <b>{p.op}</b> {p.b} = ?</>}</div>
       {hint && <div className="number-line"><span>0</span>{Array.from({ length: 9 }).map((_, i) => <span key={i} className={i + 1 <= p.result ? 'lit' : ''}>{i + 1}</span>)}</div>}
-      <button className="secondary-btn" onClick={() => setHint(!hint)}>{hint ? t.hideHint : t.showHint}</button>
+      <button className="secondary-btn hint-button" onClick={() => setHint(!hint)}>{hint ? t.hideHint : t.showHint}</button>
+      <h3 className="answer-heading">{t.countChooseAnswer}</h3>
       <div className="answer-row">{options.map(n => <button key={n} className={answer === n ? n === p.result ? 'correct-answer' : 'wrong-answer' : ''} onClick={() => choose(n)}>{n}</button>)}</div>
       {status && <div className={status.includes('Not') || status.includes('ఇಲ್ಲ') || status.includes('नही') ? 'activity-status wrong' : 'activity-status'}>{status}</div>}
-      {answer === p.result && <button className="primary-btn" onClick={next}>{t.nextProblem}</button>}
+      {answer === p.result && <div className="game-actions"><button className="primary-btn" onClick={next}>{t.nextProblem}</button><button className="secondary-btn" onClick={onMoreActivities}>{t.moreActivities}</button></div>}
     </div>
   </div>;
 }
@@ -609,9 +668,13 @@ export default function App() {
   const tab = adminTab ? 'admin' : store.activeStudentTab;
   const setTab = (next: 'learn' | 'activities' | 'vault' | 'qa' | 'admin') => {
     setAdminTab(next === 'admin');
-    if (next !== 'admin') setStore(prev => ({ ...prev, activeStudentTab: next }));
+    if (next !== 'admin') {
+      setStore(prev => ({ ...prev, activeStudentTab: next }));
+      if (next === 'learn') setStudentView('home');
+    }
   };
-  const [grade, setGrade] = useState<number | 'all'>('all');
+  const [grade, setGrade] = useState<number | 'all'>(2);
+  const [studentView, setStudentView] = useState<'home' | 'lessons'>('home');
   const [subject, setSubject] = useState<Subject | 'all'>('all');
   const [contentLang, setContentLang] = useState<Lang | 'bilingual' | 'all'>('all');
   const [smallestOnly, setSmallestOnly] = useState(false);
@@ -632,6 +695,7 @@ export default function App() {
   const [expandedQuestionId, setExpandedQuestionId] = useState<number | null>(null);
   const [replyDrafts, setReplyDrafts] = useState<Record<number, string>>({});
   const [activityTab, setActivityTab] = useState<'match' | 'math'>('match');
+  const [activityStarted, setActivityStarted] = useState(false);
   const [activityGrade, setActivityGrade] = useState(1);
   const [leftPicked, setLeftPicked] = useState<number | null>(null);
   const [matchStatus, setMatchStatus] = useState('');
@@ -743,11 +807,12 @@ export default function App() {
       return;
     }
     setStore(resetVidyaSetuState(INITIAL_LESSONS));
-    setGrade('all'); setSubject('all'); setContentLang('all'); setSmallestOnly(false); setQuery('');
+    setGrade(2); setSubject('all'); setContentLang('all'); setSmallestOnly(false); setQuery('');
+    setStudentView('home');
     setAdminTab(false); setTab('learn');
     setActiveLesson(null); setQrLesson(null); setUploadOpen(false); setUploadStep(1); setAttachmentFile(null);
     setQuestionDraft(''); setReplyDrafts({}); setExpandedQuestionId(null);
-    setActivityTab('match'); setActivityGrade(1); setMatchRound(0); setLeftPicked(null); setMatchStatus('');
+    setActivityTab('match'); setActivityStarted(false); setActivityGrade(2); setMatchRound(0); setLeftPicked(null); setMatchStatus('');
     setMathProblem(0); setMathAnswer(null); setShowHint(false);
     setToast(t.resetDone);
   }
@@ -797,6 +862,11 @@ export default function App() {
     (!smallestOnly || l.sizeKb < 100) &&
     (!query || `${tr(store.language, l.title)} ${tr(store.language, l.description)} ${l.subject}`.toLowerCase().includes(query.toLowerCase()))
   ), [allLessons, grade, subject, contentLang, smallestOnly, query, store.language]);
+
+  const subjectCounts = Object.fromEntries(subjects.map(item => [
+    item,
+    filteredLessons.filter(lesson => lesson.subject === item).length,
+  ])) as Record<Subject, number>;
 
   function openLesson(lesson: Lesson, page = store.readerProgress[lesson.id] || 0) {
     setActiveLesson(lesson); setReaderPage(page); setQuizOpen(false); setQuizAnswers([]); setQuizSubmitted(false);
@@ -895,12 +965,12 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="brand brand-home" onClick={() => { updateStore({ role: 'student' }); setTab('learn'); }} aria-label="VidyaSetu home"><div className="brand-mark">VS</div><div><strong>VidyaSetu</strong><small>Government Primary Learning</small></div></button>
+        <button className="brand brand-home" onClick={() => { updateStore({ role: 'student' }); setTab('learn'); }} aria-label="VidyaSetu home"><div className="brand-mark"><BookOpen size={22} strokeWidth={2}/></div><div><strong>VidyaSetu</strong><small>DIGITAL CLASSROOM</small></div></button>
         <div className="top-actions">
           <div className="language-switch" aria-label="Language">
             {(['en', 'kn', 'hi'] as Lang[]).map(l => (
               <button key={l} className={store.language === l ? 'active' : ''} onClick={() => updateStore({ language: l })}>
-                {l === 'en' ? 'English' : l === 'kn' ? 'ಕನ್ನಡ' : 'हिन्दी'}
+                {l === 'en' ? 'EN' : l === 'kn' ? 'ಕ' : 'हि'}
               </button>
             ))}
           </div>
@@ -924,91 +994,122 @@ export default function App() {
         )}
       </div>
 
-      <nav className="bottom-nav" aria-label="Main navigation">
+      {store.role === 'student' && <nav className="bottom-nav" aria-label="Main navigation">
         <button className={tab === 'learn' ? 'active' : ''} onClick={() => setTab('learn')}><BookOpen size={21}/><span>{t.learn}</span></button>
         <button className={tab === 'activities' ? 'active' : ''} onClick={() => setTab('activities')}><Calculator size={21}/><span>{t.activities}</span></button>
         <button className={tab === 'vault' ? 'active' : ''} onClick={() => setTab('vault')}><WifiOff size={21}/><span>{t.vault} ({store.saved.length})</span></button>
         <button className={tab === 'qa' ? 'active' : ''} onClick={() => setTab('qa')}><MessageSquare size={21}/><span>{t.qa}</span></button>
-        {(store.role === 'school_admin' || store.role === 'education_officer') &&
-          <button className={tab === 'admin' ? 'active' : ''} onClick={() => setTab('admin')}><ShieldCheck size={21}/><span>{t.admin}</span></button>}
-      </nav>
+      </nav>}
 
       <main>
-        {tab === 'learn' && (
-          <>
-            <section className="hero">
-              <div>
-                <span className="eyebrow">{t.primaryEyebrow}</span>
-                <h1>{t.title}</h1>
-                <p>{t.subtitle}</p>
-                <div className="search-box"><Search size={20}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder={t.search}/></div>
-                {continueLesson && <div className="continue-card">
-                  <div><small>{t.continueTitle}</small><strong>{tr(store.language, continueLesson.title)}</strong></div>
-                  <div className="progress-steps">{[1, 2, 3, 4].map(step => <button key={step} className={(store.readerProgress[continueLesson.id] || 0) >= step - 1 ? 'done' : ''} onClick={() => openLesson(continueLesson, step - 1)}>{step}</button>)}</div>
-                  <button className="primary-btn" onClick={() => openLesson(continueLesson)}>{t.keepLearning}</button>
-                </div>}
-              </div>
-              <div className="progress-card">
-                <div className="stars"><Star fill="currentColor" size={22}/><strong>{store.stars}</strong><span>{t.stars}</span></div>
-                <div className="streak"><Award size={20}/><strong>{store.streak}</strong><span>{t.streak}</span></div>
+        {tab === 'learn' && store.role === 'student' && studentView === 'home' && (
+          <div className="student-home">
+            <section className="student-intro">
+              <span className="eyebrow">{t.introEyebrow}</span>
+              <h1>{t.title}</h1>
+              <p>{t.subtitle}</p>
+              <div className="student-badges">
+                <span><Star size={15} fill="currentColor"/> {store.stars} {t.stars}</span>
+                <span><Award size={15}/> {store.streak} {t.streak}</span>
               </div>
             </section>
 
-            <section className="grade-row">
-              <span>{t.chooseGrade}</span>
-              <button className={grade === 'all' ? 'active' : ''} onClick={() => setGrade('all')}>{t.all}</button>
-              {grades.map(g => <button key={g} className={grade === g ? 'active' : ''} onClick={() => setGrade(g)}>{gradeLabel(store.language, g)}</button>)}
-            </section>
+            {continueLesson && <section className="continue-hero">
+              <div className="continue-copy">
+                <span>{t.continueTitle}</span>
+                <h2>{tr(store.language, continueLesson.title)}</h2>
+                <p>{gradeLabel(store.language, continueLesson.grade)} · {subjectLabel(store.language, continueLesson.subject)} · {Math.min(4, (store.readerProgress[continueLesson.id] || 0) + 1)} / 4</p>
+                <div className="continue-progress"><i style={{ width: `${Math.min(100, ((store.readerProgress[continueLesson.id] || 0) + 1) * 25)}%` }}/></div>
+                <button className="continue-button" onClick={() => openLesson(continueLesson)}><Play size={16} fill="currentColor"/> {t.keepLearning}</button>
+              </div>
+              <div className="progress-steps">{[1, 2, 3, 4].map((step, index) => <button key={step} className={`step-${step} ${(store.readerProgress[continueLesson.id] || 0) >= step - 1 ? 'done' : ''}`} onClick={() => openLesson(continueLesson, step - 1)}>{step}</button>)}</div>
+            </section>}
 
-            <div className="filters">
-              <label>{t.chooseSubject}<select value={subject} onChange={e => setSubject(e.target.value as Subject | 'all')}><option value="all">{t.all}</option>{subjects.map(s => <option key={s} value={s}>{subjectLabel(store.language, s)}</option>)}</select></label>
-              <label>{store.language === 'kn' ? 'ಭಾಷೆ' : store.language === 'hi' ? 'भाषा' : 'Language'}<select value={contentLang} onChange={e => setContentLang(e.target.value as Lang | 'bilingual' | 'all')}><option value="all">{t.allLanguages}</option><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option><option value="bilingual">{store.language === 'kn' ? 'ದ್ವಿಭಾಷೆ' : store.language === 'hi' ? 'द्विभाषी' : 'Bilingual'}</option></select></label>
+            <section className="student-discovery">
+              <div className="grade-row">
+                <span>{t.chooseGrade}</span>
+                {grades.map(item => <button key={item} className={grade === item ? 'active' : ''} onClick={() => { setGrade(item); setSubject('all'); setStudentView('lessons'); }}>{gradeLabel(store.language, item)}</button>)}
+              </div>
+
+              <div className="filter-box">
+                <strong>{t.chooseLanguageSize}</strong>
+                <div className="filter-pills" aria-label={t.chooseLanguageSize}>
+                  <button className={contentLang === 'all' ? 'active' : ''} onClick={() => setContentLang('all')}>{t.all}</button>
+                  <button className={contentLang === 'en' ? 'active' : ''} onClick={() => setContentLang('en')}>English</button>
+                  <button className={contentLang === 'kn' ? 'active' : ''} onClick={() => setContentLang('kn')}>ಕನ್ನಡ</button>
+                  <button className={contentLang === 'hi' ? 'active' : ''} onClick={() => setContentLang('hi')}>हिन्दी</button>
+                  <button className={contentLang === 'bilingual' ? 'active' : ''} onClick={() => setContentLang('bilingual')}>{store.language === 'kn' ? 'ದ್ವಿಭಾಷೆ' : store.language === 'hi' ? 'द्विभाषी' : 'Bilingual'}</button>
+                  <button className={`smallest-pill ${smallestOnly ? 'active' : ''}`} onClick={() => setSmallestOnly(value => !value)}>⚡ {t.smallest}</button>
+                </div>
+              </div>
+
+              <div className="section-heading"><div><span>{t.learningEyebrow}</span><h2>{t.exploreSubjects}</h2></div></div>
+              <div className="subject-grid">
+                {subjects.map(item => <button className={`subject-card subject-card-${item.toLowerCase().replace(' ', '-')}`} key={item} onClick={() => { setSubject(item); setStudentView('lessons'); }}>
+                  <SubjectIcon subject={item}/>
+                  <strong>{subjectLabel(store.language, item)}</strong>
+                  <span>{subjectCounts[item]} {t.lessonsCount}</span>
+                </button>)}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {tab === 'learn' && store.role === 'student' && studentView === 'lessons' && (
+          <section className="lesson-list-page">
+            <button className="back-pill" onClick={() => { setStudentView('home'); setSubject('all'); }}>{`‹ ${t.listBack}`}</button>
+            <div className="section-heading"><div><span>{subject === 'all' ? `${grade === 'all' ? t.all : gradeLabel(store.language, grade)} / ${t.classLessons}` : `${grade === 'all' ? t.all : gradeLabel(store.language, grade)} / ${subjectLabel(store.language, subject)}`}</span><h1>{t.findLesson}</h1><p>{t.findLessonSub}</p></div><small>{filteredLessons.length} {t.lessonsCount}</small></div>
+            <div className="search-box lesson-search"><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t.search}/></div>
+            <div className="grade-row">
+              <span>{t.chooseGrade}</span><button className={grade === 'all' ? 'active' : ''} onClick={() => setGrade('all')}>{t.all}</button>
+              {grades.map(item => <button key={item} className={grade === item ? 'active' : ''} onClick={() => setGrade(item)}>{gradeLabel(store.language, item)}</button>)}
             </div>
-            <div className="filter-pills" aria-label="Language and size filters">
-              <button className={contentLang === 'all' ? 'active' : ''} onClick={() => setContentLang('all')}>{t.allLanguages}</button>
-              <button className={contentLang === 'en' ? 'active' : ''} onClick={() => setContentLang('en')}>English</button>
-              <button className={contentLang === 'kn' ? 'active' : ''} onClick={() => setContentLang('kn')}>ಕನ್ನಡ</button>
-              <button className={contentLang === 'hi' ? 'active' : ''} onClick={() => setContentLang('hi')}>हिन्दी</button>
-              <button className={contentLang === 'bilingual' ? 'active' : ''} onClick={() => setContentLang('bilingual')}>{store.language === 'kn' ? 'ದ್ವಿಭಾಷೆ' : store.language === 'hi' ? 'द्विभाषी' : 'Bilingual'}</button>
-              <button className={smallestOnly ? 'active' : ''} onClick={() => setSmallestOnly(value => !value)}>{t.smallest}</button>
-            </div>
-
-            <section>
-              <div className="section-heading"><div><span>{t.learningEyebrow}</span><h2>{t.lessons}</h2></div><small>{filteredLessons.length} {t.lessonsCount}</small></div>
-              <div className="lesson-grid">
-                {filteredLessons.map(lesson => (
-                  <article className="lesson-card" key={lesson.id}>
-                    <div className={`lesson-visual visual-${lesson.subject.toLowerCase()}`}>
-                      <SubjectIcon subject={lesson.subject}/>
-                      <span className="grade-badge">{gradeLabel(store.language, lesson.grade)}</span>
-                      {lesson.teacherPick && <span className="pick-badge"><Award size={13}/> Pick</span>}
-                    </div>
-                    <div className="lesson-body">
-                      <div className="tag-row"><span>{subjectLabel(store.language, lesson.subject)}</span><span>{lesson.language === 'bilingual' ? 'Bilingual' : lesson.language.toUpperCase()}</span>{store.scores[lesson.id] ? <span>✓ {store.scores[lesson.id]}★</span> : null}</div>
-                      <h3>{tr(store.language, lesson.title)}</h3>
-                      <p>{tr(store.language, lesson.description)}</p>
-                      <div className="lesson-actions">
-                        <button className="primary-btn" onClick={() => openLesson(lesson)}><Play size={17} fill="currentColor"/> {t.open}</button>
-                        <button className={store.saved.includes(lesson.id) ? 'secondary-btn saved' : 'secondary-btn'} onClick={() => toggleSaved(lesson.id)}><WifiOff size={17}/> {store.saved.includes(lesson.id) ? t.saved : t.save}</button>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+            <div className="filter-box">
+              <strong>{t.chooseLanguageSize}</strong>
+              <div className="filter-pills" aria-label={t.chooseLanguageSize}>
+                <button className={contentLang === 'all' ? 'active' : ''} onClick={() => setContentLang('all')}>{t.all}</button>
+                <button className={contentLang === 'en' ? 'active' : ''} onClick={() => setContentLang('en')}>English</button>
+                <button className={contentLang === 'kn' ? 'active' : ''} onClick={() => setContentLang('kn')}>ಕನ್ನಡ</button>
+                <button className={contentLang === 'hi' ? 'active' : ''} onClick={() => setContentLang('hi')}>हिन्दी</button>
+                <button className={smallestOnly ? 'active smallest-pill' : 'smallest-pill'} onClick={() => setSmallestOnly(value => !value)}>⚡ {t.smallest}</button>
               </div>
-            </section>
+            </div>
+            <div className="lesson-grid">
+              {filteredLessons.map(lesson => <article className="lesson-list-card" key={lesson.id}>
+                <div className="lesson-list-badges"><span>{lesson.language === 'bilingual' ? 'Bilingual' : lesson.language === 'en' ? 'English' : lesson.language === 'kn' ? 'ಕನ್ನಡ' : 'हिन्दी'}</span><span>{lesson.sizeKb} KB</span></div>
+                <strong>{tr(store.language, lesson.title)}</strong>
+                <p>{tr(store.language, lesson.description)}</p>
+                <button className="primary-btn" onClick={() => openLesson(lesson)}><Play size={16} fill="currentColor"/> {t.open}</button>
+              </article>)}
+            </div>
+            {filteredLessons.length === 0 && <div className="empty-state"><BookOpen size={34}/><p>{t.noSaved}</p></div>}
+          </section>
+        )}
 
-            {(store.role === 'teacher' || store.role === 'school_admin' || store.role === 'education_officer') &&
-              <button className="floating-upload" onClick={() => setUploadOpen(true)}><Upload size={20}/> {t.upload}</button>}
-          </>
+        {tab === 'learn' && store.role === 'teacher' && (
+          <section className="teacher-workspace">
+            <div className="section-heading"><div><span>TEACHER WORKSPACE</span><h1>{t.upload}</h1><p>{t.workspaceSubtitle}</p></div></div>
+            <div className="teacher-upload-card"><div className="preview-visual"><Upload size={30}/></div><div><h2>{t.titleLabel}</h2><p>{t.workspaceSubtitle}</p><button className="primary-btn" onClick={() => setUploadOpen(true)}><Upload size={17}/>{t.upload}</button></div></div>
+            <h2>{t.pendingUploads}</h2>
+            <div className="pending-list">{store.uploads.filter(upload => upload.author === 'Primary Teacher').map(upload => <article className="pending-row" key={upload.id}><div><strong>{upload.title}</strong><small>{gradeLabel(store.language, upload.grade)} · {subjectLabel(store.language, upload.subject)} · {upload.sizeKb} KB</small></div><span className="question-status waiting">{upload.status.replaceAll('_', ' ')}</span></article>)}</div>
+          </section>
         )}
 
         {tab === 'activities' && (
           <section className="activities-page">
-            <div className="section-heading"><div><span>{t.activitiesEyebrow}</span><h2>{t.activities}</h2></div></div>
-            <label className="activity-grade">{store.language === 'kn' ? 'ತರಗತಿ' : store.language === 'hi' ? 'कक्षा' : 'Class'} <select value={activityGrade} onChange={event => setActivityGrade(Number(event.target.value))}>{grades.map(item => <option key={item} value={item}>{gradeLabel(store.language, item)}</option>)}</select></label>
-            <div className="activity-tabs"><button className={activityTab === 'match' ? 'active' : ''} onClick={() => setActivityTab('match')}>{t.match}</button><button className={activityTab === 'math' ? 'active' : ''} onClick={() => setActivityTab('math')}>{t.math}</button></div>
-            {activityTab === 'match' ? <MatchGame grade={activityGrade} lang={store.language} setLanguage={language => updateStore({ language })} t={t} round={matchRound} setRound={setMatchRound} leftPicked={leftPicked} setLeftPicked={setLeftPicked} status={matchStatus} setStatus={setMatchStatus} speak={speak} awardStars={awardStars}/> :
-              <MathLab grade={activityGrade} lang={store.language} t={t} problem={mathProblem} setProblem={setMathProblem} answer={mathAnswer} setAnswer={setMathAnswer} hint={showHint} setHint={setShowHint} awardStars={awardStars}/>}
+            {!activityStarted ? <>
+              <div className="section-heading"><div><span>{t.activitiesEyebrow} / {gradeLabel(store.language, activityGrade)}</span><h1>{t.activities}</h1><p>{t.gamePractice}</p></div></div>
+              <label className="activity-grade">{t.classSubject} <select value={activityGrade} onChange={event => setActivityGrade(Number(event.target.value))}>{grades.map(item => <option key={item} value={item}>{gradeLabel(store.language, item)}</option>)}</select></label>
+              <div className="activity-hub">
+                <article className="activity-hub-card fruit-game"><span className="tag-row"><span>{subjectLabel(store.language, 'Kannada')}</span></span><h2>{t.match}</h2><p>{t.tapMatchDescription}</p><button className="primary-btn" onClick={() => { setActivityTab('match'); setMatchStatus(''); setLeftPicked(null); setActivityStarted(true); }}><Play size={16} fill="currentColor"/> {t.start}</button></article>
+                <article className="activity-hub-card math-game"><span className="tag-row"><span>{subjectLabel(store.language, 'Mathematics')}</span></span><h2>{t.math}</h2><p>{t.mathDescription}</p><button className="primary-btn" onClick={() => { setActivityTab('math'); setMathProblem(0); setMathAnswer(null); setActivityStarted(true); }}><Play size={16} fill="currentColor"/> {t.start}</button></article>
+              </div>
+            </> : <>
+              <button className="back-pill" onClick={() => setActivityStarted(false)}>‹ {t.activities}</button>
+              <div className="section-heading"><div><span>{activityTab === 'match' ? t.wordGame : 'MATH LAB'} / {gradeLabel(store.language, activityGrade)}</span><h1>{activityTab === 'match' ? t.match : (store.language === 'kn' ? 'ಮಾವಿನ ಹಣ್ಣುಗಳನ್ನು ಎಣಿಸಿ' : store.language === 'hi' ? 'आम गिनें' : 'How many mangoes?')}</h1><p>{activityTab === 'match' ? t.tapMatchDescription : t.mathDescription}</p></div></div>
+              {activityTab === 'match' ? <MatchGame grade={activityGrade} lang={store.language} setLanguage={language => updateStore({ language })} t={t} round={matchRound} setRound={setMatchRound} leftPicked={leftPicked} setLeftPicked={setLeftPicked} status={matchStatus} setStatus={setMatchStatus} speak={speak} awardStars={awardStars} onMoreActivities={() => setActivityStarted(false)}/> :
+                <MathLab grade={activityGrade} lang={store.language} t={t} problem={mathProblem} setProblem={setMathProblem} answer={mathAnswer} setAnswer={setMathAnswer} hint={showHint} setHint={setShowHint} awardStars={awardStars} onMoreActivities={() => setActivityStarted(false)}/>}
+            </>}
           </section>
         )}
 
