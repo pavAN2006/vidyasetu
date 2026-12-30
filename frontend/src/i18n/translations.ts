@@ -156,7 +156,6 @@ export interface UiTranslation {
       all: string;
       textbooks: string;
       storybooks: string;
-      offline_ready: string;
       web_books: string;
     };
   };
@@ -484,7 +483,6 @@ export const TRANSLATIONS: Record<UiLanguage, UiTranslation> = {
         all: 'All',
         textbooks: 'Textbooks',
         storybooks: 'Storybooks',
-        offline_ready: 'Offline-Ready',
         web_books: 'Web Books',
       },
     },
@@ -818,7 +816,6 @@ export const TRANSLATIONS: Record<UiLanguage, UiTranslation> = {
         all: 'ಎಲ್ಲಾ',
         textbooks: 'ಪಠ್ಯಪುಸ್ತಕಗಳು',
         storybooks: 'ಕಥಾ ಪುಸ್ತಕಗಳು',
-        offline_ready: 'ಆಫ್‌ಲೈನ್ ಸಿದ್ಧ',
         web_books: 'ವೆಬ್ ಪುಸ್ತಕಗಳು',
       },
     },
@@ -1148,7 +1145,6 @@ export const TRANSLATIONS: Record<UiLanguage, UiTranslation> = {
         all: 'सभी',
         textbooks: 'पाठ्यपुस्तकें',
         storybooks: 'कहानी पुस्तकें',
-        offline_ready: 'ऑफ़लाइन तैयार',
         web_books: 'वेब पुस्तकें',
       },
     },
